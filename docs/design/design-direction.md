@@ -1,6 +1,6 @@
 # Design direction: Biyahe
 
-Status: approved direction (concept B). Reference prototype: `app/proto/b` (temporary, never committed; see the implementation plan).
+Status: approved direction (concept B), implemented in milestones M1 to M9 (see the implementation plan). The prototype was temporary and is not in the repository.
 
 ## Product and audience
 
@@ -106,3 +106,13 @@ Scale (mobile / desktop): page heading 36 / 60 px, total 48 px, section heading 
 - Form fields keep visible labels; the actual-price field has an accessible label naming the line.
 - Layout survives 200% zoom and long peso amounts.
 - Sticky bar accounts for the iOS safe area.
+
+## As built (differences from the plan above)
+
+- **Accordions** are native `<details name="lines">`, so only one row is open at a time and no client JS is needed. The open row is kept across reloads with an `open=<id>` query parameter (`stay`, `food`, `transport`, `activities`, `fees`); the default is `stay`.
+- **Level selector** is a set of links with `aria-current` (each tier is its own URL), not radio inputs. Each option shows the line's price at that tier.
+- **Optional fees** use "Remove" and "Add back" links instead of checkboxes, to keep the page free of client JS.
+- **Unverified prices:** one notice above the list and a small "Price not checked yet." line inside an opened row.
+- **Saved and shared screens** show a ticket with the budget name, nights and total (a snapshot stores no route or dates), the line list and the composition bar.
+- **Date fields** stack to one column below 360 px so the format is not clipped.
+- **Tokens** added beyond the table: `--sun` (amber call to action), `--mist` (fees), `--notice` and `--notice-foreground` (unverified notice). Category colors use `--chart-1` to `--chart-5`.

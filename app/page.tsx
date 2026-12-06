@@ -9,7 +9,7 @@ export default function Home() {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-md flex-col px-5 pb-10 pt-4 lg:max-w-5xl">
       <header className="flex min-h-12 items-center justify-between gap-3 text-sm">
-        <Link href="/" className="font-display text-lg font-bold">
+        <Link href="/" className="flex min-h-11 items-center font-display text-lg font-bold">
           Travel Planner
         </Link>
         {!hasEnvVars ? (

@@ -33,7 +33,7 @@ async function Budget({ params }: { params: Params }) {
 
   return (
     <>
-      <Link href="/budgets" className="w-fit py-2 text-sm font-semibold underline">
+      <Link href="/budgets" className="flex min-h-11 w-fit items-center text-sm font-semibold underline">
         My budgets
       </Link>
       <SnapshotTicket name={data.name} estimate={estimate} />

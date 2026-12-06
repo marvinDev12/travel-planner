@@ -27,7 +27,7 @@ async function Plan({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
       <div className="contents lg:sticky lg:top-6 lg:grid lg:gap-4">
-        <Link href="/" className="w-fit py-2 text-sm font-semibold underline">
+        <Link href="/" className="flex min-h-11 w-fit items-center text-sm font-semibold underline">
           Edit trip
         </Link>
         <h1 className="sr-only">{data.name} budget</h1>

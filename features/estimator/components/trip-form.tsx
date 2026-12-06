@@ -49,7 +49,7 @@ export function TripForm() {
         </select>
       </Field>
       <hr className="border-t-2 border-dashed border-primary/25" />
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid gap-3 min-[360px]:grid-cols-2">
         <Field id="start" label="Departure">
           <Input id="start" name="start" type="date" className="min-w-0" required />
         </Field>
