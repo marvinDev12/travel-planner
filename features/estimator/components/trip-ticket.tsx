@@ -16,7 +16,7 @@ export function TripTicket({
   data: DestinationData;
 }) {
   return (
-    <section aria-label="Trip total" className="rounded-3xl bg-primary p-5 text-primary-foreground">
+    <section aria-label="Trip total" className="overflow-hidden rounded-3xl bg-primary p-5 text-primary-foreground">
       <p className="flex items-center gap-3 font-display text-3xl font-bold">
         <span>{input.from}</span>
         <Plane aria-hidden className="size-5 text-sun" />
@@ -34,6 +34,11 @@ export function TripTicket({
         {formatPeso(estimate.cheapest)} if you choose local everywhere, {formatPeso(estimate.priciest)} if
         you choose popular everywhere.
       </p>
+      <svg aria-hidden viewBox="0 0 400 56" preserveAspectRatio="none" className="-mx-5 -mb-5 mt-4 block h-14 w-[calc(100%+2.5rem)]">
+        <circle cx={330} cy={44} r={22} fill="#FFB000" />
+        <path d="M0 30 Q50 14 100 30 T200 30 T300 30 T400 30 V56 H0Z" fill="white" fillOpacity={0.14} />
+        <path d="M0 42 Q50 28 100 42 T200 42 T300 42 T400 42 V56 H0Z" fill="white" fillOpacity={0.22} />
+      </svg>
     </section>
   );
 }

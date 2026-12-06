@@ -43,7 +43,7 @@ function TierRow({ line, category, input, data, rates, open }: {
   return (
     <li>
       <details name="lines" open={open} className="group">
-        <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+        <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring transition-colors hover:bg-accent/60 active:bg-accent">
           <span aria-hidden className={`size-3 shrink-0 rounded-full ${DOT[category]}`} />
           <span className="flex-1">
             <span className="block font-semibold">{line.label}</span>
@@ -87,7 +87,7 @@ export function BudgetLines({ input, estimate, data, rates, openId }: BudgetLine
           Some prices are not checked yet. Confirm before booking.
         </p>
       ) : null}
-      <ul className="divide-y overflow-hidden rounded-3xl border bg-card">
+      <ul className="divide-y overflow-hidden rounded-3xl border bg-card shadow-sm">
         {estimate.lines.map((line) =>
           line.tier && line.kind !== "flight" && line.kind !== "fee" ? (
             <TierRow

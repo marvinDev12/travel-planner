@@ -12,7 +12,7 @@ const FEES_ID = "fees";
 
 export function FlightRow({ line, input }: { line: Line; input: TripInput }) {
   return (
-    <li className="flex items-start gap-3 p-4">
+    <li className="flex items-start gap-3 p-4 transition-colors hover:bg-accent/60">
       <span aria-hidden className="mt-1.5 size-3 shrink-0 rounded-full bg-chart-5" />
       <div className="grid flex-1 gap-1">
         <span className="font-semibold">{line.label}</span>
@@ -46,7 +46,7 @@ export function FeesGroup({
   return (
     <li>
       <details name="lines" open={open} className="group">
-        <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+        <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring transition-colors hover:bg-accent/60 active:bg-accent">
           <span aria-hidden className="size-3 shrink-0 rounded-full bg-mist" />
           <span className="flex-1 font-semibold">Fees and extras</span>
           <span className="font-semibold tabular-nums">{formatPeso(subtotal)}</span>
@@ -67,7 +67,7 @@ export function FeesGroup({
                   <Link
                     href={withFee(line.id, false)}
                     scroll={false}
-                    className="flex min-h-11 w-fit items-center text-sm font-semibold underline"
+                    className="flex min-h-11 w-fit items-center text-sm font-semibold underline transition-colors hover:text-primary"
                   >
                     Remove
                   </Link>
@@ -81,7 +81,7 @@ export function FeesGroup({
               <Link
                 href={withFee(fee.id, true)}
                 scroll={false}
-                className="flex min-h-11 w-fit items-center text-sm font-semibold underline"
+                className="flex min-h-11 w-fit items-center text-sm font-semibold underline transition-colors hover:text-primary"
               >
                 Add back {fee.label.toLowerCase()}
               </Link>

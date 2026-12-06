@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import type { Line, TripInput } from "../engine/types";
 import { planHref, toTripParams } from "../params";
 
-const SUMMARY = "flex min-h-11 w-fit cursor-pointer items-center font-semibold underline";
+const SUMMARY = "flex min-h-11 w-fit cursor-pointer items-center font-semibold underline transition-colors hover:text-primary";
 
 // A plain GET form: the current trip is re-sent as hidden fields plus one "ov.<id>" field.
 // `openId` keeps the same accordion row open after the page reloads.
@@ -44,7 +44,7 @@ export function OverrideForm({ input, line, openId }: { input: TripInput; line: 
         </form>
       </details>
       {line.overridden ? (
-        <Link href={reset} scroll={false} className="flex min-h-11 w-fit items-center font-semibold underline">
+        <Link href={reset} scroll={false} className="flex min-h-11 w-fit items-center font-semibold underline transition-colors hover:text-primary">
           Reset to estimate
         </Link>
       ) : null}

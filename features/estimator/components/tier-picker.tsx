@@ -26,9 +26,9 @@ export function TierPicker({ label, current, hrefFor, amounts }: TierPickerProps
           scroll={false}
           aria-current={tier === current ? "true" : undefined}
           className={cn(
-            "flex min-h-14 flex-col items-center justify-center rounded-full text-sm font-semibold capitalize",
+            "flex min-h-14 flex-col items-center justify-center rounded-full text-sm font-semibold capitalize transition-all active:translate-y-px",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-            tier === current ? "bg-primary text-primary-foreground" : "hover:bg-accent",
+            tier === current ? "bg-primary text-primary-foreground" : "hover:-translate-y-0.5 hover:bg-accent",
           )}
         >
           {tier}

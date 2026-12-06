@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { SiteHeader } from "@/components/site-header";
 import { BudgetLines } from "@/features/estimator/components/budget-lines";
 import { CompositionBar } from "@/features/estimator/components/composition-bar";
 import { SaveBudgetForm } from "@/features/estimator/components/save-budget-form";
@@ -27,16 +28,18 @@ async function Plan({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
       <div className="contents lg:sticky lg:top-6 lg:grid lg:gap-4">
-        <Link href="/" className="flex min-h-11 w-fit items-center text-sm font-semibold underline">
+        <Link href="/" className="flex min-h-11 w-fit items-center text-sm font-semibold underline transition-colors hover:text-primary">
           Edit trip
         </Link>
         <h1 className="sr-only">{data.name} budget</h1>
-        <TripTicket input={input} estimate={result} data={data} />
-        <div className="order-last lg:order-none">
+        <div className="animate-rise">
+          <TripTicket input={input} estimate={result} data={data} />
+        </div>
+        <div className="order-last animate-rise lg:order-none" style={{ animationDelay: "160ms" }}>
           <CompositionBar estimate={result} />
         </div>
       </div>
-      <div className="grid gap-4">
+      <div className="grid animate-rise gap-4" style={{ animationDelay: "80ms" }}>
         <p className="text-sm text-muted-foreground">Prices are estimates.</p>
         <BudgetLines input={input} estimate={result} data={data} rates={rates} openId={openId} />
         <SaveBudgetForm input={input} defaultName={`${data.name} trip`} />
@@ -49,10 +52,15 @@ async function Plan({ searchParams }: { searchParams: SearchParams }) {
 // searchParams is request data, so it must be read under Suspense (cacheComponents is on).
 export default function PlanPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col gap-4 p-5 pb-32 lg:grid lg:max-w-5xl lg:grid-cols-[380px_1fr] lg:items-start lg:gap-x-10 lg:pb-5">
-      <Suspense fallback={<p>Loading budget...</p>}>
-        <Plan searchParams={searchParams} />
-      </Suspense>
-    </main>
+    <div className="min-h-screen bg-gradient-to-b from-[#c4ecf4] via-[#fff8ec] to-[#fff1d6]">
+      <div className="mx-auto w-full max-w-md px-5 pt-4 lg:max-w-5xl">
+        <SiteHeader />
+      </div>
+      <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-5 pb-32 lg:grid lg:max-w-5xl lg:grid-cols-[380px_1fr] lg:items-start lg:gap-x-10 lg:pb-5">
+        <Suspense fallback={<p>Loading budget...</p>}>
+          <Plan searchParams={searchParams} />
+        </Suspense>
+      </main>
+    </div>
   );
 }
