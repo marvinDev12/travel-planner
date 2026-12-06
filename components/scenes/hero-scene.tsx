@@ -1,5 +1,7 @@
 import { Plane } from "lucide-react";
 
+import { washGradient } from "@/components/page-wash";
+
 const CLOUD =
   "M20 50 Q20 30 42 32 Q50 12 76 22 Q96 14 104 36 Q124 38 120 54 Z";
 
@@ -19,7 +21,7 @@ const WAVE_FRONT =
 // Decorative only: fills its parent, carries no text, and stops under prefers-reduced-motion.
 export function HeroScene() {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden bg-gradient-to-b from-[#c4ecf4] via-[#fff8ec] to-[#fff1d6]">
+    <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden ${washGradient}`}>
       <svg viewBox="-60 -60 120 120" className="absolute right-2 top-[68px] size-14 animate-sun sm:right-[6%] sm:top-16 sm:size-24 lg:size-32">
         <g stroke="#FFB000" strokeWidth={5} strokeLinecap="round">
           {Array.from({ length: 12 }, (_, i) => (

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { PageWash } from "@/components/page-wash";
 import { SiteHeader } from "@/components/site-header";
 import { BudgetLines } from "@/features/estimator/components/budget-lines";
 import { CompositionBar } from "@/features/estimator/components/composition-bar";
@@ -52,7 +53,7 @@ async function Plan({ searchParams }: { searchParams: SearchParams }) {
 // searchParams is request data, so it must be read under Suspense (cacheComponents is on).
 export default function PlanPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#c4ecf4] via-[#fff8ec] to-[#fff1d6]">
+    <PageWash>
       <div className="mx-auto w-full max-w-md px-5 pt-4 lg:max-w-5xl">
         <SiteHeader />
       </div>
@@ -61,6 +62,6 @@ export default function PlanPage({ searchParams }: { searchParams: SearchParams 
           <Plan searchParams={searchParams} />
         </Suspense>
       </main>
-    </div>
+    </PageWash>
   );
 }
