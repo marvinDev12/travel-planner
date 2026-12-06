@@ -6,7 +6,7 @@ import { SaveBudgetForm } from "@/features/estimator/components/save-budget-form
 import { destinations } from "@/features/estimator/data";
 import { estimate } from "@/features/estimator/engine/estimate";
 import { parseTripParams } from "@/features/estimator/params";
-import { placeholderRates } from "@/features/estimator/rates";
+import { getRates } from "@/features/estimator/rates-live";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -15,7 +15,7 @@ async function Plan({ searchParams }: { searchParams: SearchParams }) {
   const data = input && destinations[input.destination];
   if (!input || !data) redirect("/");
 
-  const result = estimate(input, data, placeholderRates);
+  const result = estimate(input, data, await getRates());
   return (
     <>
       <h1 className="text-2xl font-bold">{data.name} budget</h1>

@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { destinations } from "../data";
 import { estimate } from "../engine/estimate";
 import { parseTripParams, planHref } from "../params";
-import { placeholderRates } from "../rates";
+import { getRates } from "../rates-live";
 
 const nameSchema = z.string().trim().min(1).max(100);
 
@@ -33,7 +33,7 @@ export async function saveBudget(formData: FormData): Promise<void> {
   }
 
   const name = nameSchema.safeParse(fields.name).data ?? `${data.name} trip`;
-  const snapshot = estimate(input, data, placeholderRates);
+  const snapshot = estimate(input, data, await getRates());
   const { data: saved, error } = await supabase
     .from("budgets")
     .insert({ name, input: toJson(input), snapshot: toJson(snapshot) })
