@@ -22,7 +22,7 @@ async function Plan({ searchParams }: { searchParams: SearchParams }) {
         {input.travelers} traveler(s), {result.nights} nights, from {input.from}. Prices are
         estimates.
       </p>
-      <BudgetLines estimate={result} />
+      <BudgetLines input={input} estimate={result} data={data} />
     </>
   );
 }

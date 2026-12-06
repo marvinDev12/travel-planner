@@ -32,8 +32,27 @@ describe("parseTripParams", () => {
     expect(parseTripParams({ ...valid, n: ["3", "9"] })?.travelers).toBe(3);
   });
 
-  it("round-trips through toTripParams", () => {
-    const input = parseTripParams(valid);
+  it("defaults every tier to mid", () => {
+    expect(parseTripParams(valid)?.tiers).toEqual({
+      stay: "mid",
+      food: "mid",
+      transport: "mid",
+      activities: "mid",
+    });
+  });
+
+  it("parses tiers and falls back to mid for an invalid one", () => {
+    const input = parseTripParams({ ...valid, stay: "popular", food: "local", transport: "bogus" });
+    expect(input?.tiers).toMatchObject({ stay: "popular", food: "local", transport: "mid" });
+  });
+
+  it("reads switched-off optional fees and ignores unknown or required ids", () => {
+    const input = parseTripParams({ ...valid, opt: "esim,ph-travel-tax,nonsense" });
+    expect(input?.optionalFees).toEqual({ esim: false });
+  });
+
+  it("round-trips tiers and switched-off fees through toTripParams", () => {
+    const input = parseTripParams({ ...valid, stay: "popular", opt: "esim,travel-insurance" });
     expect(input).not.toBeNull();
     const query = Object.fromEntries(toTripParams(input!));
     expect(parseTripParams(query)).toEqual(input);
