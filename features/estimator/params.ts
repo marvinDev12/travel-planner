@@ -26,6 +26,19 @@ const schema = z
 
 type RawParams = Record<string, string | string[] | undefined>;
 
+const OVERRIDE_PREFIX = "ov.";
+
+// One query key per override ("ov.stay=25000") so a plain HTML form can add one without JavaScript.
+function parseOverrides(params: Record<string, string | undefined>): Record<string, number> {
+  const overrides: Record<string, number> = {};
+  for (const [key, value] of Object.entries(params)) {
+    if (key.startsWith(OVERRIDE_PREFIX) && value !== undefined && /^\d{1,9}$/.test(value)) {
+      overrides[key.slice(OVERRIDE_PREFIX.length)] = Number(value);
+    }
+  }
+  return overrides;
+}
+
 /** Parses the /plan query string. Returns null for anything missing or invalid. */
 export function parseTripParams(params: RawParams): TripInput | null {
   const first = Object.fromEntries(
@@ -37,6 +50,7 @@ export function parseTripParams(params: RawParams): TripInput | null {
   const optionalIds = new Set(
     destinations[dest]?.fees.filter((fee) => fee.optional).map((fee) => fee.id),
   );
+  const overrides = parseOverrides(first);
   const switchedOff = (opt ?? "").split(",").filter((id) => optionalIds.has(id));
   return {
     destination: dest,
@@ -46,6 +60,7 @@ export function parseTripParams(params: RawParams): TripInput | null {
     travelers: n,
     tiers,
     optionalFees: Object.fromEntries(switchedOff.map((id) => [id, false])),
+    overrides,
   };
 }
 
@@ -60,6 +75,9 @@ export function toTripParams(input: TripInput): URLSearchParams {
   for (const category of CATEGORIES) params.set(category, input.tiers[category]);
   const switchedOff = Object.keys(input.optionalFees).filter((id) => !input.optionalFees[id]);
   if (switchedOff.length > 0) params.set("opt", switchedOff.join(","));
+  for (const [id, pesos] of Object.entries(input.overrides)) {
+    params.set(OVERRIDE_PREFIX + id, String(pesos));
+  }
   return params;
 }
 

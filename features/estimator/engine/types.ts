@@ -61,6 +61,8 @@ export interface TripInput {
   tiers: Record<Category, Tier>;
   /** Optional fees are on unless set to false here. */
   optionalFees: Record<string, boolean>;
+  /** Line id -> actual amount in whole PHP pesos. Replaces the estimate for that line. */
+  overrides: Record<string, number>;
 }
 
 export interface Line {
@@ -72,6 +74,8 @@ export interface Line {
   amount: number;
   note: string;
   unverified: boolean;
+  /** True when the amount was replaced by the user's actual price. */
+  overridden: boolean;
 }
 
 export interface Estimate {

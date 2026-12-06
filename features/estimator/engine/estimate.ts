@@ -27,6 +27,13 @@ function parseDate(value: string): number {
   return time;
 }
 
+/** Replaces a line's amount with the user's actual price (whole pesos). Invalid values are ignored. */
+function applyOverride(line: Line, overrides: Record<string, number>): Line {
+  const pesos = overrides[line.id];
+  if (pesos === undefined || !Number.isInteger(pesos) || pesos < 0) return line;
+  return { ...line, amount: pesos * 100, overridden: true };
+}
+
 function fixedLines(
   input: TripInput,
   data: DestinationData,
@@ -37,7 +44,7 @@ function fixedLines(
   const flight = data.flights.find((f) => f.from === input.from && f.month === month);
   if (!flight) throw new Error(`No flight data for ${input.from} in month ${month}`);
 
-  return [
+  const lines: Line[] = [
     {
       id: "flight",
       label: "Flight (typical range, round trip)",
@@ -45,6 +52,7 @@ function fixedLines(
       amount: toCentavos(((flight.low + flight.high) / 2) * input.travelers, "PHP", rates),
       note: `Typical ${flight.low}-${flight.high} PHP per person`,
       unverified: flight.lastVerified === null,
+      overridden: false,
     },
     ...data.fees
       .filter((fee) => !fee.optional || input.optionalFees[fee.id] !== false)
@@ -59,8 +67,10 @@ function fixedLines(
         ),
         note: fee.note,
         unverified: fee.lastVerified === null,
+        overridden: false,
       })),
   ];
+  return lines.map((line) => applyOverride(line, input.overrides));
 }
 
 export function estimate(
@@ -83,7 +93,7 @@ export function estimate(
     if (!price) throw new Error(`No ${tier} price for ${category} in ${data.id}`);
     const quantity =
       price.unit === "per_room_night" ? rooms * nights : input.travelers * days;
-    return {
+    const line: Line = {
       id: category,
       label: CATEGORY_LABELS[category],
       kind: category,
@@ -91,7 +101,9 @@ export function estimate(
       amount: toCentavos(price.amount * quantity, data.currency, rates),
       note: price.note,
       unverified: price.lastVerified === null,
+      overridden: false,
     };
+    return applyOverride(line, input.overrides);
   };
 
   const fixed = fixedLines(input, data, rates, start);

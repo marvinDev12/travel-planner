@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import type { DestinationData, Estimate, Line, Tier, TripInput } from "../engine/types";
 import { formatPeso } from "../format";
 import { planHref } from "../params";
+import { OverrideForm } from "./override-form";
 import { TierPicker } from "./tier-picker";
 
 interface BudgetLinesProps {
@@ -13,7 +14,8 @@ interface BudgetLinesProps {
   data: DestinationData;
 }
 
-function UnverifiedBadge({ line }: { line: Line }) {
+function LineBadge({ line }: { line: Line }) {
+  if (line.overridden) return <Badge className="w-fit">your price</Badge>;
   if (!line.unverified) return null;
   return (
     <Badge variant="outline" className="w-fit">
@@ -35,7 +37,8 @@ function TierRow({ line, input, data }: { line: Line; input: TripInput; data: De
         <span className="tabular-nums">{formatPeso(line.amount)}</span>
       </div>
       <TierPicker current={line.tier} hrefFor={hrefFor} />
-      <UnverifiedBadge line={line} />
+      <LineBadge line={line} />
+      <OverrideForm input={input} line={line} />
       <details className="text-xs text-muted-foreground">
         <summary className="cursor-pointer">What do the tiers mean?</summary>
         <ul className="mt-1 grid gap-1">
@@ -50,13 +53,22 @@ function TierRow({ line, input, data }: { line: Line; input: TripInput; data: De
   );
 }
 
-function FixedRow({ line, removeHref }: { line: Line; removeHref: string | null }) {
+function FixedRow({
+  line,
+  input,
+  removeHref,
+}: {
+  line: Line;
+  input: TripInput;
+  removeHref: string | null;
+}) {
   return (
     <li className="flex items-start justify-between gap-4 p-3">
       <div className="grid gap-1">
         <span className="font-medium">{line.label}</span>
         <span className="text-xs text-muted-foreground">{line.note}</span>
-        <UnverifiedBadge line={line} />
+        <LineBadge line={line} />
+        <OverrideForm input={input} line={line} />
         {removeHref ? (
           <Link href={removeHref} className="w-fit text-xs underline">
             Remove
@@ -84,6 +96,7 @@ export function BudgetLines({ input, estimate, data }: BudgetLinesProps) {
             <FixedRow
               key={line.id}
               line={line}
+              input={input}
               removeHref={optionalIds.has(line.id) ? withFee(line.id, false) : null}
             />
           ),

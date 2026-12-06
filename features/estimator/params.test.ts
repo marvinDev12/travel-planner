@@ -51,8 +51,25 @@ describe("parseTripParams", () => {
     expect(input?.optionalFees).toEqual({ esim: false });
   });
 
-  it("round-trips tiers and switched-off fees through toTripParams", () => {
-    const input = parseTripParams({ ...valid, stay: "popular", opt: "esim,travel-insurance" });
+  it("reads ov.<id> overrides and ignores invalid amounts", () => {
+    const input = parseTripParams({
+      ...valid,
+      "ov.stay": "25000",
+      "ov.food": "-5",
+      "ov.flight": "1.5",
+      "ov.esim": "abc",
+      "ov.tax": "0",
+    });
+    expect(input?.overrides).toEqual({ stay: 25000, tax: 0 });
+  });
+
+  it("round-trips tiers, switched-off fees and overrides through toTripParams", () => {
+    const input = parseTripParams({
+      ...valid,
+      stay: "popular",
+      opt: "esim,travel-insurance",
+      "ov.flight": "30000",
+    });
     expect(input).not.toBeNull();
     const query = Object.fromEntries(toTripParams(input!));
     expect(parseTripParams(query)).toEqual(input);

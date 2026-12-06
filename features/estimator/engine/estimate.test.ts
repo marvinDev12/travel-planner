@@ -40,6 +40,7 @@ const trip: TripInput = {
   travelers: 2,
   tiers: { stay: "mid", food: "mid", transport: "mid", activities: "mid" },
   optionalFees: {},
+  overrides: {},
 };
 
 const line = (input: TripInput, id: string, d = data) =>
@@ -115,6 +116,45 @@ describe("estimate", () => {
     ["zero travelers", { travelers: 0 }],
   ])("throws on %s", (_name, patch) => {
     expect(() => estimate({ ...trip, ...patch }, data, rates)).toThrow();
+  });
+
+  describe("overrides", () => {
+    it("replaces a line amount and marks it overridden", () => {
+      const result = estimate({ ...trip, overrides: { flight: 25_000 } }, data, rates);
+      const flight = result.lines.find((l) => l.id === "flight");
+      expect(flight).toMatchObject({ amount: 25_000 * 100, overridden: true });
+      expect(result.lines.filter((l) => l.overridden)).toHaveLength(1);
+    });
+
+    it("applies to a tiered line and keeps it in cheapest and priciest", () => {
+      const base = estimate(trip, data, rates);
+      const result = estimate({ ...trip, overrides: { stay: 10_000 } }, data, rates);
+      const stayMid = base.lines.find((l) => l.id === "stay")!.amount;
+      const diff = stayMid - 10_000 * 100;
+      expect(base.total - result.total).toBe(diff);
+      const stayLocal = estimate({ ...trip, tiers: { ...trip.tiers, stay: "local" } }, data, rates)
+        .lines.find((l) => l.id === "stay")!.amount;
+      const stayPopular = estimate({ ...trip, tiers: { ...trip.tiers, stay: "popular" } }, data, rates)
+        .lines.find((l) => l.id === "stay")!.amount;
+      expect(base.cheapest - result.cheapest).toBe(stayLocal - 10_000 * 100);
+      expect(base.priciest - result.priciest).toBe(stayPopular - 10_000 * 100);
+    });
+
+    it("ignores an unknown id", () => {
+      expect(estimate({ ...trip, overrides: { nope: 5 } }, data, rates)).toEqual(
+        estimate(trip, data, rates),
+      );
+    });
+
+    it.each([[-5], [1.5], [Number.NaN]])("ignores an invalid amount (%s)", (bad) => {
+      expect(estimate({ ...trip, overrides: { flight: bad } }, data, rates)).toEqual(
+        estimate(trip, data, rates),
+      );
+    });
+
+    it("allows an override of zero", () => {
+      expect(line({ ...trip, overrides: { tax: 0 } }, "tax")).toBe(0);
+    });
   });
 
   it("throws when there is no flight data for the airport and month", () => {
