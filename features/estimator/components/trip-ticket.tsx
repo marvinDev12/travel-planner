@@ -16,7 +16,7 @@ export function TripTicket({
   data: DestinationData;
 }) {
   return (
-    <section aria-label="Trip total" className="w-full max-w-2xl rounded-3xl bg-primary p-5 text-primary-foreground">
+    <section aria-label="Trip total" className="rounded-3xl bg-primary p-5 text-primary-foreground">
       <p className="flex items-center gap-3 font-display text-3xl font-bold">
         <span>{input.from}</span>
         <Plane aria-hidden className="size-5 text-sun" />

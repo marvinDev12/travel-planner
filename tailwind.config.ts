@@ -47,6 +47,7 @@ export default {
           foreground: "hsl(var(--destructive-foreground))",
         },
         sun: "hsl(var(--sun))",
+        mist: "hsl(var(--mist))",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { BudgetLines } from "@/features/estimator/components/budget-lines";
+import { CompositionBar } from "@/features/estimator/components/composition-bar";
 import { SaveBudgetForm } from "@/features/estimator/components/save-budget-form";
 import { TripTicket } from "@/features/estimator/components/trip-ticket";
 import { destinations } from "@/features/estimator/data";
@@ -20,14 +21,21 @@ async function Plan({ searchParams }: { searchParams: SearchParams }) {
   const result = estimate(input, data, await getRates());
   return (
     <>
-      <Link href="/" className="w-full max-w-2xl py-2 text-sm font-semibold underline">
-        Edit trip
-      </Link>
-      <h1 className="sr-only">{data.name} budget</h1>
-      <TripTicket input={input} estimate={result} data={data} />
-      <p className="text-sm text-muted-foreground">Prices are estimates.</p>
-      <BudgetLines input={input} estimate={result} data={data} />
-      <SaveBudgetForm input={input} defaultName={`${data.name} trip`} />
+      <div className="contents lg:sticky lg:top-6 lg:grid lg:gap-4">
+        <Link href="/" className="w-fit py-2 text-sm font-semibold underline">
+          Edit trip
+        </Link>
+        <h1 className="sr-only">{data.name} budget</h1>
+        <TripTicket input={input} estimate={result} data={data} />
+        <div className="order-last lg:order-none">
+          <CompositionBar estimate={result} />
+        </div>
+      </div>
+      <div className="grid gap-4">
+        <p className="text-sm text-muted-foreground">Prices are estimates.</p>
+        <BudgetLines input={input} estimate={result} data={data} />
+        <SaveBudgetForm input={input} defaultName={`${data.name} trip`} />
+      </div>
     </>
   );
 }
@@ -35,7 +43,7 @@ async function Plan({ searchParams }: { searchParams: SearchParams }) {
 // searchParams is request data, so it must be read under Suspense (cacheComponents is on).
 export default function PlanPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <main className="min-h-screen flex flex-col items-center gap-4 p-5">
+    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col gap-4 p-5 lg:grid lg:max-w-5xl lg:grid-cols-[380px_1fr] lg:items-start lg:gap-x-10">
       <Suspense fallback={<p>Loading budget...</p>}>
         <Plan searchParams={searchParams} />
       </Suspense>
