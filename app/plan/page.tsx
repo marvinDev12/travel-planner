@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { BudgetLines } from "@/features/estimator/components/budget-lines";
 import { CompositionBar } from "@/features/estimator/components/composition-bar";
 import { SaveBudgetForm } from "@/features/estimator/components/save-budget-form";
+import { TotalBar } from "@/features/estimator/components/total-bar";
 import { TripTicket } from "@/features/estimator/components/trip-ticket";
 import { destinations } from "@/features/estimator/data";
 import { estimate } from "@/features/estimator/engine/estimate";
@@ -40,6 +41,7 @@ async function Plan({ searchParams }: { searchParams: SearchParams }) {
         <BudgetLines input={input} estimate={result} data={data} rates={rates} openId={openId} />
         <SaveBudgetForm input={input} defaultName={`${data.name} trip`} />
       </div>
+      <TotalBar estimate={result} />
     </>
   );
 }
@@ -47,7 +49,7 @@ async function Plan({ searchParams }: { searchParams: SearchParams }) {
 // searchParams is request data, so it must be read under Suspense (cacheComponents is on).
 export default function PlanPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col gap-4 p-5 lg:grid lg:max-w-5xl lg:grid-cols-[380px_1fr] lg:items-start lg:gap-x-10">
+    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col gap-4 p-5 pb-32 lg:grid lg:max-w-5xl lg:grid-cols-[380px_1fr] lg:items-start lg:gap-x-10 lg:pb-5">
       <Suspense fallback={<p>Loading budget...</p>}>
         <Plan searchParams={searchParams} />
       </Suspense>

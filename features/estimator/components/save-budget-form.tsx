@@ -8,12 +8,14 @@ import { toTripParams } from "../params";
 // The whole trip is re-sent as hidden fields; the server re-parses and recomputes it.
 export function SaveBudgetForm({ input, defaultName }: { input: TripInput; defaultName: string }) {
   return (
-    <form action={saveBudget} className="flex w-full max-w-2xl gap-2">
+    <form id="save" action={saveBudget} className="flex w-full max-w-2xl gap-2 scroll-mt-4">
       {[...toTripParams(input)].map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
       <Input name="name" defaultValue={defaultName} maxLength={100} required aria-label="Budget name" />
-      <Button type="submit">Save budget</Button>
+      <Button type="submit" variant="cta" className="font-bold">
+        Save budget
+      </Button>
     </form>
   );
 }
