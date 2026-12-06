@@ -12,7 +12,7 @@ const FEES_ID = "fees";
 
 export function FlightRow({ line, input }: { line: Line; input: TripInput }) {
   return (
-    <li className="flex items-start gap-3 p-4 transition-colors hover:bg-accent/60">
+    <li className="flex items-start gap-3 p-4">
       <span aria-hidden className="mt-1.5 size-3 shrink-0 rounded-full bg-chart-5" />
       <div className="grid flex-1 gap-1">
         <span className="font-semibold">{line.label}</span>

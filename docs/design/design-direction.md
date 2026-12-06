@@ -1,6 +1,6 @@
 # Design direction: Biyahe
 
-Status: approved direction (concept B), implemented in milestones M1 to M9 (see the implementation plan). The prototype was temporary and is not in the repository.
+Status: approved direction (concept B), implemented in milestones M1 to M9 (see the implementation plan), then restyled with the playful tourism look (see "As built: playful redesign" below). The prototype was temporary and is not in the repository.
 
 ## Product and audience
 
@@ -40,7 +40,7 @@ Light only. Hex values are the source of truth. The HSL column is for `app/globa
 | white | `#FFFFFF` | `0 0% 100%` | Cards and sheets |
 | notice-bg / notice-text | `#FFF1CC` / `#6B4300` | `44 100% 90%` / `38 100% 21%` | The unverified-price notice |
 
-Mapping to the shadcn variables (implemented in `app/globals.css`): `--background` foam, `--foreground` ink, `--card` white, `--primary` tide, `--primary-foreground` white, `--secondary` and `--muted` foam, `--muted-foreground` ink at about 75% (`193 20% 32%`), `--accent` a light tide tint (`174 29% 87%`) used for hover states, `--ring` ink, `--border` tide at about 15% flattened to a solid (`190 20% 88%`), `--input` a darker tide tint (`190 19% 52%`, 3.3:1 on white) so field edges meet 3:1, `--destructive` `0 72% 45%` (4.8:1 with white). Sun is not mapped to `--accent`, because that would turn every hover amber; it is applied explicitly to the primary call to action. Category colors reuse `--chart-1` to `--chart-5` (stay, food, transport, activities, flight); fees use mist directly.
+Mapping to the shadcn variables (implemented in `app/globals.css`): `--background` foam, `--foreground` ink, `--card` white, `--primary` tide, `--primary-foreground` white, `--secondary` and `--muted` foam, `--muted-foreground` ink at about 75% (`193 20% 32%`), `--accent` a light tide tint (`174 29% 87%`) used for hover states, `--ring` ink, `--border` tide at about 15% flattened to a solid (`190 20% 88%`), `--input` a darker tide tint (`190 19% 50%`, 3.5:1 on white, 3.1:1 on foam) so field edges meet 3:1, `--destructive` `0 72% 45%` (4.8:1 with white). Sun is not mapped to `--accent`, because that would turn every hover amber; it is applied explicitly to the primary call to action. Category colors reuse `--chart-1` to `--chart-5` (stay, food, transport, activities, flight); fees use mist directly.
 
 Rules:
 - Text on tide is white. Text on sun is ink. Never place text on lagoon, reef or mist.
@@ -121,3 +121,43 @@ Tailwind utilities (in `tailwind.config.ts`): `animate-drift` (clouds, 40 s), `a
 - **Saved and shared screens** show a ticket with the budget name, nights and total (a snapshot stores no route or dates), the line list and the composition bar.
 - **Date fields** stack to one column below 360 px so the format is not clipped.
 - **Tokens** added beyond the table: `--sun` (amber call to action), `--mist` (fees), `--notice` and `--notice-foreground` (unverified notice). Category colors use `--chart-1` to `--chart-5`.
+
+## As built: playful redesign
+
+Spec: `docs/superpowers/specs/2026-12-06-playful-ui-redesign-design.md`. Seven stacked tasks: tokens and motion utilities, primitives (Select, Popover, FloatingField, cta Button), home (search bar, hero scene, destination cards), auth split screens, plan screen, budgets/saved/shared screens, final sweep.
+
+**What was built**
+- Home: sky-to-cream hero with sun, clouds, plane and waves, a pill search bar (where, flying from, when, who) and destination cards with scene art.
+- Auth: split screen with a sunset scene (title lifted over the scene strip on mobile) and floating-label fields.
+- Plan, budgets, saved and shared screens: shared page wash, entrance animation (`animate-rise`), restyled ticket, lines and bottom bar.
+- Scene art (hero, auth, destination cards, ticket) uses fixed hex colors on purpose. It is decorative, carries no text, and is not themed.
+
+**Deviations from the spec**
+- The When popover uses native date inputs, not a custom calendar.
+- A `<noscript>` basic form (`trip-form-basic.tsx`) keeps the home form working without JavaScript. It is the only native `<select>` in the app.
+- Clicking a destination card also syncs the search bar's destination (client state), in addition to the `?dest=` link.
+- The sky-to-cream wash is extracted to `components/page-wash.tsx` and reused by home and inner screens.
+- The ticket strip on plan screens is static (no scene animation).
+- The signed-in email is hidden below the `sm` breakpoint in the header.
+- `components/deploy-button.tsx` (starter code) was deleted.
+
+**Contrast, measured with `lib/contrast.ts`**
+
+| Pairing | Ratio | Result |
+|---|---|---|
+| "pesos" `#C81E00` on hero wash, lightest sampled `#faf7ed` (1280) | 5.38 | pass |
+| "pesos" `#C81E00` on darkest sampled `#e7f3f0` (390) | 5.07 | pass |
+| "pesos" `#C81E00` on wash top `#c4ecf4` (worst case) | 4.57 | pass |
+| coral token `#E02200` on same samples (not used for this word) | 4.20 to 4.45 | below 4.5, hence the darker shade |
+| Focus border tide `#0E505D` on white / foam / cream | 9.04 / 7.99 / 8.56 | pass |
+| Unfocused border `--input` `#679098` on white / foam / cream / sand | 3.49 / 3.08 / 3.12 / 3.2 | pass (was 2.92 on foam at 52% lightness) |
+| `--input` on sky `#c4ecf4` | 2.77 | no field sits directly on sky; fields are white or on foam, cream or sand |
+| Ink `#0A2A33` focus outline on white | 15.09 | pass |
+| White title on auth sunset (`#ff6f59`) | 2.74 | below 3:1, see limitations |
+
+Focus on Input, Select trigger and FloatingField is a border change to tide plus a 15% glow; the border change alone meets 3:1 on every surface above.
+
+**Known limitations**
+- Clicking the same destination card again after the destination was changed by hand does not reselect it.
+- The auth title is white over the orange part of the sunset (2.2 to 2.7:1, above 3:1 only where it overlaps the dark wave). The text is large and has a drop shadow, but it is under the 3:1 floor on the upper line of wrapped titles.
+- Reduced motion: every `animate-*` element is set to `animation: none` (checked on home: 6 of 6 stop).

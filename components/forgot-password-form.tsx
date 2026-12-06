@@ -51,6 +51,9 @@ export function ForgotPasswordForm({
       ) : (
         <form onSubmit={handleForgotPassword}>
           <div className="flex flex-col gap-4">
+            <p className="text-sm text-muted-foreground">
+              Type in your email and we&apos;ll send you a link to reset your password
+            </p>
             <FloatingField
               id="email"
               type="email"

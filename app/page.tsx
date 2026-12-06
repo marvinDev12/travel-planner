@@ -13,7 +13,7 @@ export default function Home() {
           <SiteHeader />
           <h1 className="mx-auto mt-10 max-w-3xl text-balance text-center font-display text-5xl font-extrabold leading-[0.98] tracking-tight lg:mt-16 lg:text-7xl">
             Your next trip, priced in{" "}
-            <em className="inline-block animate-bob not-italic text-coral">pesos</em>.
+            <em className="inline-block animate-bob not-italic text-[#C81E00]">pesos</em>.
           </h1>
           <p className="mx-auto mt-4 max-w-md text-center text-lg text-foreground/80">
             Pick a place. See the real cost of flights, stays, food and fun before you book a thing.

@@ -4,7 +4,7 @@ import { Plane } from "lucide-react";
 export function AuthScene() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden bg-gradient-to-b from-[#ffb36b] via-[#ff6f59] to-[#ff6f59]">
-      <svg viewBox="-60 -60 120 120" className="absolute left-[40%] top-1/4 size-28 animate-sun">
+      <svg viewBox="-60 -60 120 120" className="absolute left-[40%] top-1/4 size-28 animate-sun max-lg:left-auto max-lg:right-4 max-lg:top-2 max-lg:size-20">
         <g stroke="#FFB000" strokeWidth={5} strokeLinecap="round">
           {Array.from({ length: 12 }, (_, i) => (
             <line key={i} x1={0} y1={-38} x2={0} y2={-52} transform={`rotate(${i * 30})`} />
