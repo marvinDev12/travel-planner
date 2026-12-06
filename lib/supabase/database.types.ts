@@ -43,7 +43,11 @@ export type Database = {
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "get_shared_budget":
+{ Args: { "token": string }; Returns: {
+              "created_at": string,"name": string,"snapshot": Json
+            }[]
+                           }
           }
           Enums: {
             [_ in never]: never
