@@ -4,7 +4,7 @@ Status: approved direction (concept B), implemented in milestones M1 to M9 (see 
 
 ## Product and audience
 
-A mobile-first cost estimator for Filipino DIY travelers going abroad. The first destinations are Bali and Thailand. The person is usually on a phone, often with a friend or partner, comparing options before booking. The tone is a calm, trustworthy money tool, not a travel brochure. Copy is English only. Light mode only; there is no theme toggle.
+A mobile-first cost estimator for Filipino DIY travelers going abroad. The first destinations are Bali and Thailand. The person is usually on a phone, often with a friend or partner, comparing options before booking. The tone is a trustworthy money tool with a playful tourism look: warm, bright and a little cheeky, but the numbers stay calm and clear. Visual reference: `docs/design/mockups/playful-direction.html`; spec: `docs/superpowers/specs/2026-12-06-playful-ui-redesign-design.md`. Copy is English only. Light mode only; there is no theme toggle.
 
 ## Design principles
 
@@ -14,13 +14,13 @@ A mobile-first cost estimator for Filipino DIY travelers going abroad. The first
 4. **Warn rarely.** A price that has not been checked gets one clear notice. It is never repeated as a badge on every row.
 5. **Decisions stay one tap away.** Tier choice and actual-price entry live inside each line, with the price of every tier visible where the choice is made.
 6. **Plain words.** Sentence case, active verbs, peso amounts always with the ₱ sign and thousands separators.
-7. **No decoration without information.** Color encodes categories, the dashed line encodes the ticket/boarding-pass metaphor and nothing else.
+7. **Decoration is allowed, never at the cost of the numbers.** Scenes (sun, clouds, plane, waves) and coral accents add personality. Color still encodes categories, the dashed line still encodes the ticket metaphor, and decoration never sits behind text that carries meaning.
 
 ## Visual identity
 
 Concept: the trip as a boarding pass. A deep teal ticket carries the route and the total, a composition bar shows the split, and warm amber is reserved for the one action that matters.
 
-Avoid: gradients, glass blur, all-caps eyebrows, numbered markers, shadow stacks, identical rounded cards for everything.
+Avoid: glass blur, all-caps eyebrows, numbered markers, shadow stacks, identical rounded cards for everything. Gradients are allowed for sky and sea scenes only.
 
 ## Color tokens
 
@@ -36,6 +36,7 @@ Light only. Hex values are the source of truth. The HSL column is for `app/globa
 | lagoon | `#5BB5D6` | `196 60% 60%` | Transport category |
 | dusk | `#6B5BD6` | `248 60% 60%` | Flight category |
 | mist | `#9DB7B4` | `173 15% 67%` | Fees category |
+| coral | `#E02200` | `9 100% 44%` | Accent text and highlights (`--coral`). 4.5:1 on cream `#FFF8EC` and 4.77:1 on white. The mockup's `#FF6F59` fails as text, so use it only for non-text shapes. |
 | white | `#FFFFFF` | `0 0% 100%` | Cards and sheets |
 | notice-bg / notice-text | `#FFF1CC` / `#6B4300` | `44 100% 90%` / `38 100% 21%` | The unverified-price notice |
 
@@ -55,6 +56,10 @@ Both families load through `next/font/google` as variable fonts, so there are no
 - Amounts use `tabular-nums` everywhere so columns align.
 
 Scale (mobile / desktop): page heading 36 / 60 px, total 48 px, section heading 20 px, line label 16 px semibold, body and notes 14 to 16 px, never below 14 px for content that carries meaning. Line height 1.05 for display, 1.5 to 1.6 for body. Use `text-wrap: balance` on headings.
+
+## Motion
+
+Tailwind utilities (in `tailwind.config.ts`): `animate-drift` (clouds, 40 s), `animate-fly` (plane, 18 s), `animate-sun` (sun rotation, 40 s), `animate-wave` (waves, 14 s), `animate-bob` (3 s), `animate-rise` (one-shot entrance fade, 0.5 s). The 150 ms chevron rotation stays. Motion is decorative only and must be disabled under `prefers-reduced-motion`.
 
 ## Spacing, shape and layout
 
@@ -102,7 +107,7 @@ Scale (mobile / desktop): page heading 36 / 60 px, total 48 px, section heading 
 - Visible focus on everything: a 2 px ink outline with 2 px offset. Never remove it.
 - Accordion rows expose `aria-expanded` (or use native `<details>`). Level choice is a real radio group or a set of links with `aria-current`; either way it has an accessible name that includes the category.
 - Information is never carried by color alone (legend text, "Selected", struck-through fees).
-- Respect `prefers-reduced-motion`: the only motion is the 150 ms chevron rotation, and it is disabled under reduced motion.
+- Respect `prefers-reduced-motion`: `app/globals.css` sets `animation: none !important` on every `[class*="animate-"]` element, so all scene motion stops.
 - Form fields keep visible labels; the actual-price field has an accessible label naming the line.
 - Layout survives 200% zoom and long peso amounts.
 - Sticky bar accounts for the iOS safe area.

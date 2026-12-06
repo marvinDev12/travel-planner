@@ -31,6 +31,7 @@
     --chart-4: 41 100% 50%;
     --chart-5: 248 60% 60%;
     --sun: 41 100% 50%;
+    --coral: 9 100% 44%;
     --mist: 173 15% 67%;
     --notice: 44 100% 90%;
     --notice-foreground: 38 100% 21%;
@@ -44,5 +45,11 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="animate-"] {
+    animation: none !important;
   }
 }

@@ -47,6 +47,7 @@ export default {
           foreground: "hsl(var(--destructive-foreground))",
         },
         sun: "hsl(var(--sun))",
+        coral: "hsl(var(--coral))",
         mist: "hsl(var(--mist))",
         notice: {
           DEFAULT: "hsl(var(--notice))",
@@ -62,6 +63,31 @@ export default {
           "4": "hsl(var(--chart-4))",
           "5": "hsl(var(--chart-5))",
         },
+      },
+      keyframes: {
+        drift: {
+          from: { transform: "translateX(-20vw)" },
+          to: { transform: "translateX(120vw)" },
+        },
+        fly: {
+          "0%": { transform: "translate(-10vw, 40px) rotate(8deg)" },
+          "100%": { transform: "translate(110vw, -60px) rotate(8deg)" },
+        },
+        sun: { to: { transform: "rotate(360deg)" } },
+        wave: { to: { transform: "translateX(-50%)" } },
+        bob: { "50%": { transform: "translateY(-8px) rotate(-2deg)" } },
+        rise: {
+          from: { opacity: "0", transform: "translateY(8px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
+      },
+      animation: {
+        drift: "drift 40s linear infinite",
+        fly: "fly 18s linear infinite",
+        sun: "sun 40s linear infinite",
+        wave: "wave 14s linear infinite",
+        bob: "bob 3s ease-in-out infinite",
+        rise: "rise 0.5s ease-out both",
       },
       borderRadius: {
         lg: "var(--radius)",
