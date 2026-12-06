@@ -23,8 +23,8 @@ The root `proxy.ts` calls `updateSession`, which redirects any logged-out reques
 
 ## Dependency direction
 
-`app` may import `features`, `components`, `lib`. `features` may import `components`, `lib`. `components` and `lib` import neither `features` nor `app`. Cross-feature imports must be deliberate and reviewed. Enforcement: not automated yet (planned in S5); reviewers check it.
+`app` may import `features`, `components`, `lib`. `features` may import `components`, `lib`. `components` and `lib` import neither `features` nor `app`. Cross-feature imports must be deliberate and reviewed. Enforced by `pnpm deps` (dependency-cruiser, config in `.dependency-cruiser.cjs`), which also forbids circular imports and forbids React, Next.js and Supabase imports inside `features/*/engine` and `features/*/data`. `lib/supabase/server.ts` imports `server-only` so it cannot enter a client bundle.
 
 ## Rules requiring human judgment
 
-Function size, nesting, and complexity are review signals, not hard limits. Do not split cohesive code to satisfy a number. Duplication is acceptable when abstracting would couple unrelated code.
+ESLint warns (does not fail) at complexity 10, nesting depth 3, 4 parameters, 50 lines per function and 300 lines per file. These are review signals, not hard limits. Do not split cohesive code to satisfy a number. Duplication is acceptable when abstracting would couple unrelated code.

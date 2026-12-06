@@ -12,10 +12,11 @@ Stack: Next.js 16 (App Router, `cacheComponents: true`), React 19, TypeScript (s
 
 - `pnpm lint`
 - `pnpm typecheck`
+- `pnpm deps` (import boundaries and circular imports)
 - `pnpm test`
 - `pnpm build`
 
-CI runs the same four on every pull request. Never claim a check passed unless you ran it.
+CI runs the same five on every pull request. Never claim a check passed unless you ran it.
 
 ## Mandatory rules
 
@@ -27,7 +28,7 @@ CI runs the same four on every pull request. Never claim a check passed unless y
 - Business logic (estimate engine, price data) must not import React or Next.js.
 - Never expose privileged Supabase keys to client code. Never bypass RLS without explicit approval.
 - Do not weaken or delete tests to make a change pass. For a bug fix, add a test that reproduces it first.
-- Do not introduce circular imports. Shared code (`lib/`, `components/ui/`) must not import from `features/` or `app/`. `features/` must not import from `app/`.
+- Do not introduce circular imports (enforced by `pnpm deps`). Shared code (`lib/`, `components/ui/`) must not import from `features/` or `app/`. `features/` must not import from `app/`.
 - No unrelated refactors or formatting changes in a pull request.
 
 ## Where things go

@@ -27,6 +27,42 @@ function parseDate(value: string): number {
   return time;
 }
 
+function fixedLines(
+  input: TripInput,
+  data: DestinationData,
+  rates: Rates,
+  startTime: number,
+): Line[] {
+  const month = new Date(startTime).getUTCMonth() + 1;
+  const flight = data.flights.find((f) => f.from === input.from && f.month === month);
+  if (!flight) throw new Error(`No flight data for ${input.from} in month ${month}`);
+
+  return [
+    {
+      id: "flight",
+      label: "Flight (typical range, round trip)",
+      kind: "flight",
+      amount: toCentavos(((flight.low + flight.high) / 2) * input.travelers, "PHP", rates),
+      note: `Typical ${flight.low}-${flight.high} PHP per person`,
+      unverified: flight.lastVerified === null,
+    },
+    ...data.fees
+      .filter((fee) => !fee.optional || input.optionalFees[fee.id] !== false)
+      .map((fee): Line => ({
+        id: fee.id,
+        label: fee.label,
+        kind: "fee",
+        amount: toCentavos(
+          fee.amount * (fee.unit === "per_person" ? input.travelers : 1),
+          fee.currency,
+          rates,
+        ),
+        note: fee.note,
+        unverified: fee.lastVerified === null,
+      })),
+  ];
+}
+
 export function estimate(
   input: TripInput,
   data: DestinationData,
@@ -58,41 +94,13 @@ export function estimate(
     };
   };
 
-  const month = new Date(start).getUTCMonth() + 1;
-  const flight = data.flights.find((f) => f.from === input.from && f.month === month);
-  if (!flight) throw new Error(`No flight data for ${input.from} in month ${month}`);
-
-  const fixedLines: Line[] = [
-    {
-      id: "flight",
-      label: "Flight (typical range, round trip)",
-      kind: "flight",
-      amount: toCentavos(((flight.low + flight.high) / 2) * input.travelers, "PHP", rates),
-      note: `Typical ${flight.low}-${flight.high} PHP per person`,
-      unverified: flight.lastVerified === null,
-    },
-    ...data.fees
-      .filter((fee) => !fee.optional || input.optionalFees[fee.id] !== false)
-      .map((fee): Line => ({
-        id: fee.id,
-        label: fee.label,
-        kind: "fee",
-        amount: toCentavos(
-          fee.amount * (fee.unit === "per_person" ? input.travelers : 1),
-          fee.currency,
-          rates,
-        ),
-        note: fee.note,
-        unverified: fee.lastVerified === null,
-      })),
-  ];
-
+  const fixed = fixedLines(input, data, rates, start);
   const sum = (lines: Line[]) => lines.reduce((acc, l) => acc + l.amount, 0);
   const tiered = (pick: (category: Category) => Tier) =>
     CATEGORIES.map((category) => tierLine(category, pick(category)));
-  const fixedTotal = sum(fixedLines);
+  const fixedTotal = sum(fixed);
 
-  const lines = [...tiered((c) => input.tiers[c]), ...fixedLines];
+  const lines = [...tiered((c) => input.tiers[c]), ...fixed];
   return {
     lines,
     total: sum(lines),
