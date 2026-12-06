@@ -1,5 +1,8 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import Link from "next/link";
 import { Suspense } from "react";
+
+import { AuthShell } from "@/components/auth-shell";
+import { Button } from "@/components/ui/button";
 
 async function ErrorContent({
   searchParams,
@@ -29,23 +32,13 @@ export default function Page({
   searchParams: Promise<{ error: string }>;
 }) {
   return (
-    <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
-      <div className="w-full max-w-sm">
-        <div className="flex flex-col gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-2xl">
-                Sorry, something went wrong.
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Suspense>
-                <ErrorContent searchParams={searchParams} />
-              </Suspense>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    </div>
+    <AuthShell title="Something went wrong" subtitle="Sorry about that.">
+      <Suspense>
+        <ErrorContent searchParams={searchParams} />
+      </Suspense>
+      <Button asChild variant="cta" size="lg" className="w-full">
+        <Link href="/auth/login">Try again</Link>
+      </Button>
+    </AuthShell>
   );
 }
