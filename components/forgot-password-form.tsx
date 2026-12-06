@@ -42,7 +42,7 @@ export function ForgotPasswordForm({
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       {success ? (
         <div role="status" className="flex flex-col gap-2">
-          <p className="text-lg font-semibold">Check Your Email</p>
+          <p className="text-lg font-semibold">Check your email</p>
           <p className="text-sm text-muted-foreground">
             If you registered using your email and password, you will receive
             a password reset email.

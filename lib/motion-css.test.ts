@@ -11,7 +11,12 @@ describe("globals.css motion", () => {
     const block = css.slice(start);
     expect(block).toMatch(/\[class\*="animate-"\]\s*\{[^}]*animation:\s*none\s*!important/);
   });
+  it("stops hover and active motion under reduced motion", () => {
+    const block = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+    expect(block).toMatch(/::after\s*\{[^}]*transition:\s*none\s*!important/);
+    expect(block).toMatch(/\[class\*="hover:"\],\s*\[class\*="active:"\]\s*\{[^}]*transform:\s*none\s*!important/);
+  });
   it("defines the coral token", () => {
-    expect(css).toMatch(/--coral:\s*9 100% 44%;/);
+    expect(css).toMatch(/--coral:\s*9 100% 39%;/);
   });
 });

@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 import { destinations } from "../data";
 import { formatDateRange } from "../format";
 import { initialDestination } from "../initial-destination";
-import { addNights, dayAfter } from "../trip-dates";
+import { addNights, dayAfter, endAfterStartChange } from "../trip-dates";
 
 const AIRPORT_OPTIONS = [
   ["MNL", "Manila (MNL)"],
@@ -64,7 +64,7 @@ function SegmentText({
 
 const trigger = cn(
   "flex min-h-14 w-full items-center rounded-2xl px-5 py-2 text-left transition-colors hover:bg-accent data-[state=open]:bg-accent lg:rounded-full",
-  "focus-visible:outline-none focus-visible:ring-[5px] focus-visible:ring-primary/15",
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
 );
 
 // start/end are submitted through hidden inputs: the date fields live in a portal outside the form.
@@ -197,7 +197,7 @@ export function TripSearch() {
 
   const onStart = (value: string) => {
     setStart(value);
-    if (value && (!end || end <= value)) setEnd(dayAfter(value));
+    if (value) setEnd(endAfterStartChange(value, end));
   };
 
   return (
@@ -242,7 +242,7 @@ export function TripSearch() {
       <Button
         type="submit"
         variant="cta"
-        disabled={!start || !end}
+        disabled={!start || !end || end <= start}
         className="h-14 rounded-full px-7 text-base"
       >
         <Search aria-hidden />

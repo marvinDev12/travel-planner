@@ -7,3 +7,7 @@ export function addNights(startIso: string, nights: number): string {
 }
 
 export const dayAfter = (startIso: string): string => addNights(startIso, 1);
+
+// Keeps a later return date as typed; otherwise moves it to the day after departure.
+export const endAfterStartChange = (start: string, end: string): string =>
+  end > start ? end : dayAfter(start);

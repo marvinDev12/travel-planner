@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { addNights, dayAfter } from "./trip-dates";
+import { addNights, dayAfter, endAfterStartChange } from "./trip-dates";
 
 describe("addNights", () => {
   it("adds nights within a month", () => {
@@ -17,5 +17,23 @@ describe("addNights", () => {
 describe("dayAfter", () => {
   it("rolls over the year", () => {
     expect(dayAfter("2026-12-31")).toBe("2027-01-01");
+  });
+});
+
+describe("endAfterStartChange", () => {
+  it("fills an empty return with the day after", () => {
+    expect(endAfterStartChange("2027-02-10", "")).toBe("2027-02-11");
+  });
+  it("moves a return equal to departure", () => {
+    expect(endAfterStartChange("2027-02-10", "2027-02-10")).toBe("2027-02-11");
+  });
+  it("moves a return before departure", () => {
+    expect(endAfterStartChange("2027-02-10", "2027-02-05")).toBe("2027-02-11");
+  });
+  it("keeps a return after departure", () => {
+    expect(endAfterStartChange("2027-02-10", "2027-02-20")).toBe("2027-02-20");
+  });
+  it("rolls over the year", () => {
+    expect(endAfterStartChange("2026-12-31", "")).toBe("2027-01-01");
   });
 });

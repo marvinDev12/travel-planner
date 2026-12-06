@@ -36,7 +36,7 @@ Light only. Hex values are the source of truth. The HSL column is for `app/globa
 | lagoon | `#5BB5D6` | `196 60% 60%` | Transport category |
 | dusk | `#6B5BD6` | `248 60% 60%` | Flight category |
 | mist | `#9DB7B4` | `173 15% 67%` | Fees category |
-| coral | `#E02200` | `9 100% 44%` | Accent text and highlights (`--coral`). 4.5:1 on cream `#FFF8EC` and 4.77:1 on white. The mockup's `#FF6F59` fails as text, so use it only for non-text shapes. |
+| coral | `#C81E00` | `9 100% 39%` | Accent text and highlights (`--coral`). 4.5:1 or better on cream `#FFF8EC` and white. The mockup's `#FF6F59` fails as text, so use it only for non-text shapes. |
 | white | `#FFFFFF` | `0 0% 100%` | Cards and sheets |
 | notice-bg / notice-text | `#FFF1CC` / `#6B4300` | `44 100% 90%` / `38 100% 21%` | The unverified-price notice |
 
@@ -66,12 +66,12 @@ Tailwind utilities (in `tailwind.config.ts`): `animate-drift` (clouds, 40 s), `a
 - Base unit 4 px. Page padding 20 px on mobile. Gaps between stacked blocks 16 px.
 - Radius: 24 px for the ticket and large panels, 12 px for inputs and buttons, full for segmented controls and notices.
 - Mobile content width max 448 px, centered. Desktop max 1024 px.
-- Borders are 1 px tide at 10 to 15% opacity. One soft shadow is allowed (the home form card). The sticky bar has a top border and no shadow.
-- Dashed divider: 2 px, used only inside the ticket and the home form to split route from details.
+- Borders are 1 px tide at 10 to 15% opacity. Shadows are allowed on the home search card, the cta button (3D lip), hovered cards and the line list (`shadow-sm`). The sticky bar has a top border and no shadow.
+- Dashed divider: 2 px, used only inside the ticket to split route from details.
 
 ## Screens
 
-**Home.** Wordmark, a short heading, one supporting sentence, and the existing trip form in a white panel. The route fields (destination, flying from) sit above the dashed divider and the details (dates, travelers) below it. The call to action is the only amber element. Desktop: heading left, form right.
+**Home.** Hero scene with wordmark, a centered heading ("pesos" in coral), one supporting sentence and a search pill (Where, Flying from, When, Who, then the Estimate button) that stacks on mobile. Destination cards and a how-it-works strip sit below. The Estimate button is the only amber element.
 
 **Plan.**
 1. "Edit trip" link.
@@ -90,8 +90,8 @@ Tailwind utilities (in `tailwind.config.ts`): `animate-drift` (clouds, 40 s), `a
 - **Flight row.** Static (no levels): label, note, typical range, amount.
 - **Fees and extras.** One accordion row with the subtotal. Optional fees have a checkbox labelled "Include <fee>"; excluded fees are struck through and dimmed.
 - **Notice.** Full-pill, notice-bg with notice-text, 14 px semibold. One sentence saying what to do: "Price not checked yet. Confirm before booking."
-- **Buttons.** Primary: sun with ink text, 48 px tall, 12 px radius. Secondary: tide with white text. Links are underlined.
-- **Inputs and selects.** 48 px tall on mobile, white, 1 px border at tide 25%, 12 px radius.
+- **Buttons.** Primary: sun with ink text, 3D lip shadow, pill-shaped in the search (56 px tall); other buttons 48 px tall, 12 px radius. Secondary: tide with white text. Links are underlined.
+- **Inputs and selects.** Floating-label fields are 60 px tall with an 18 px radius; search segments are 56 px tall pills. White, 1 px border.
 
 ## Responsive behavior
 
@@ -104,10 +104,10 @@ Tailwind utilities (in `tailwind.config.ts`): `animate-drift` (clouds, 40 s), `a
 
 - Contrast: 4.5:1 for text, 3:1 for UI boundaries. All token pairings above pass; re-check any new pairing.
 - Every interactive target is at least 44 by 44 px, with 8 px between targets.
-- Visible focus on everything: a 2 px ink outline with 2 px offset. Never remove it.
+- Visible focus on everything: fields show a 1 px tide border plus glow; buttons, cards and the search segments show a 2 px ink ring. Never remove it.
 - Accordion rows expose `aria-expanded` (or use native `<details>`). Level choice is a real radio group or a set of links with `aria-current`; either way it has an accessible name that includes the category.
 - Information is never carried by color alone (legend text, "Selected", struck-through fees).
-- Respect `prefers-reduced-motion`: `app/globals.css` sets `animation: none !important` on every `[class*="animate-"]` element, so all scene motion stops.
+- Respect `prefers-reduced-motion`: `app/globals.css` sets `animation: none !important` on every `[class*="animate-"]` element, so scene animation stops, and a second rule there removes hover and active transitions and transforms.
 - Form fields keep visible labels; the actual-price field has an accessible label naming the line.
 - Layout survives 200% zoom and long peso amounts.
 - Sticky bar accounts for the iOS safe area.
@@ -148,7 +148,7 @@ Spec: `docs/superpowers/specs/2026-12-06-playful-ui-redesign-design.md`. Seven s
 | "pesos" `#C81E00` on hero wash, lightest sampled `#faf7ed` (1280) | 5.38 | pass |
 | "pesos" `#C81E00` on darkest sampled `#e7f3f0` (390) | 5.07 | pass |
 | "pesos" `#C81E00` on wash top `#c4ecf4` (worst case) | 4.57 | pass |
-| coral token `#E02200` on same samples (not used for this word) | 4.20 to 4.45 | below 4.5, hence the darker shade |
+| old coral `#E02200` on same samples (replaced by `#C81E00`) | 4.20 to 4.45 | below 4.5, hence the darker shade |
 | Focus border tide `#0E505D` on white / foam / cream | 9.04 / 7.99 / 8.56 | pass |
 | Unfocused border `--input` `#679098` on white / foam / cream / sand | 3.49 / 3.08 / 3.12 / 3.2 | pass (was 2.92 on foam at 52% lightness) |
 | `--input` on sky `#c4ecf4` | 2.77 | no field sits directly on sky; fields are white or on foam, cream or sand |

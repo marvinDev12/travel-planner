@@ -13,7 +13,7 @@ export async function AuthButton() {
 
   return user ? (
     <div className="flex min-w-0 items-center gap-2 sm:gap-4">
-      <Link href="/budgets" className="underline">
+      <Link href="/budgets" className="inline-flex min-h-11 items-center underline">
         My budgets
       </Link>
       <span className="hidden min-w-0 truncate sm:inline">Hey, {user.email}!</span>

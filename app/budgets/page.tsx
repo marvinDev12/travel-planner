@@ -43,7 +43,7 @@ async function BudgetList() {
           <li key={budget.id} className="animate-rise" style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}>
             <Link
               href={`/budgets/${budget.id}`}
-              className="flex min-h-16 items-center gap-3 rounded-3xl bg-card p-4 ring-1 ring-primary/10 transition-all hover:-translate-y-0.5 hover:bg-accent hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              className="flex min-h-16 items-center gap-3 rounded-3xl bg-card p-4 ring-1 ring-primary/10 transition-all hover:-translate-y-0.5 hover:bg-accent hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Plane aria-hidden className="size-5 shrink-0 text-primary" />
               <span className="min-w-0 flex-1 font-semibold">{budget.name}</span>

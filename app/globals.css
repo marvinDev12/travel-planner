@@ -31,7 +31,7 @@
     --chart-4: 41 100% 50%;
     --chart-5: 248 60% 60%;
     --sun: 41 100% 50%;
-    --coral: 9 100% 44%;
+    --coral: 9 100% 39%;
     --mist: 173 15% 67%;
     --notice: 44 100% 90%;
     --notice-foreground: 38 100% 21%;
@@ -51,5 +51,14 @@
 @media (prefers-reduced-motion: reduce) {
   [class*="animate-"] {
     animation: none !important;
+  }
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+  }
+  [class*="hover:"],
+  [class*="active:"] {
+    transform: none !important;
   }
 }

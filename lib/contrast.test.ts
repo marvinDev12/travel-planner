@@ -6,8 +6,8 @@ const SUN = "#FFB000";
 const TIDE = "#0E4F5C";
 const CREAM = "#FFF8EC";
 const WHITE = "#FFFFFF";
-// Text-safe coral: --coral in app/globals.css (9 100% 44%).
-const CORAL = "#E02200";
+// Text-safe coral: --coral in app/globals.css (9 100% 39%, #C81E00).
+const CORAL = "#C81E00";
 
 describe("contrastRatio", () => {
   it("is 21 for black on white", () => {
