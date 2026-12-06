@@ -6,7 +6,11 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { FloatingField } from "@/components/ui/floating-field";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   Select,
   SelectContent,
@@ -43,7 +47,13 @@ const segment = cn(
   "bg-transparent",
 );
 
-function SegmentText({ label, children }: { label: string; children: React.ReactNode }) {
+function SegmentText({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
     <span className="!flex flex-col">
       <span className="text-xs font-bold text-foreground">{label}</span>
@@ -72,102 +82,114 @@ function WhenSegment({
   const when = start && end ? formatDateRange(start, end) : "Add dates";
   return (
     <>
-  <input type="hidden" name="start" value={start} />
-  <input type="hidden" name="end" value={end} />
-  <Popover>
-    <PopoverTrigger
-      className={trigger}
-    >
-      <SegmentText label="When">{when}</SegmentText>
-    </PopoverTrigger>
-    <PopoverContent className="w-80" align="start">
-      <div className="grid gap-3">
-        <FloatingField
-          label="Departure"
-          type="date"
-          value={start}
-          onChange={(e) => onStart(e.target.value)}
-        />
-        <FloatingField
-          label="Return"
-          type="date"
-          value={end}
-          min={start ? dayAfter(start) : undefined}
-          onChange={(e) => onEnd(e.target.value)}
-        />
-        <div className="flex flex-wrap gap-2">
-          {CHIPS.map(([label, nights]) => (
-            <button
-              key={nights}
-              type="button"
-              disabled={!start}
-              onClick={() => onEnd(addNights(start, nights))}
-              className="min-h-11 rounded-full border border-input px-4 text-sm font-semibold transition-all hover:-translate-y-0.5 hover:bg-foreground hover:text-background disabled:pointer-events-none disabled:opacity-50"
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        {start ? null : (
-          <p className="text-sm text-muted-foreground">Pick a departure date to use the quick lengths.</p>
-        )}
-      </div>
-    </PopoverContent>
-  </Popover>
-
+      <input type="hidden" name="start" value={start} />
+      <input type="hidden" name="end" value={end} />
+      <Popover>
+        <PopoverTrigger className={trigger}>
+          <SegmentText label="When">{when}</SegmentText>
+        </PopoverTrigger>
+        <PopoverContent className="w-80" align="start">
+          <div className="grid gap-3">
+            <FloatingField
+              label="Departure"
+              type="date"
+              value={start}
+              onChange={(e) => onStart(e.target.value)}
+            />
+            <FloatingField
+              label="Return"
+              type="date"
+              value={end}
+              min={start ? dayAfter(start) : undefined}
+              onChange={(e) => onEnd(e.target.value)}
+            />
+            <div className="flex flex-wrap gap-2">
+              {CHIPS.map(([label, nights]) => (
+                <button
+                  key={nights}
+                  type="button"
+                  disabled={!start}
+                  onClick={() => onEnd(addNights(start, nights))}
+                  className="min-h-11 rounded-full border border-input px-4 text-sm font-semibold transition-all hover:-translate-y-0.5 hover:bg-foreground hover:text-background disabled:pointer-events-none disabled:opacity-50"
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {start ? null : (
+              <p className="text-sm text-muted-foreground">
+                Pick a departure date to use the quick lengths.
+              </p>
+            )}
+          </div>
+        </PopoverContent>
+      </Popover>
     </>
   );
 }
 
-function WhoSegment({ travelers, onChange }: { travelers: number; onChange: (n: number) => void }) {
+function WhoSegment({
+  travelers,
+  onChange,
+}: {
+  travelers: number;
+  onChange: (n: number) => void;
+}) {
   return (
     <>
-  <input type="hidden" name="n" value={travelers} />
-  <Popover>
-    <PopoverTrigger
-      className={trigger}
-    >
-      <SegmentText label="Who">
-        {travelers} {travelers === 1 ? "traveler" : "travelers"}
-      </SegmentText>
-    </PopoverTrigger>
-    <PopoverContent className="w-64" align="start">
-      <div className="flex items-center justify-between gap-3">
-        <span className="font-bold">Travelers</span>
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            aria-label="Fewer travelers"
-            disabled={travelers <= 1}
-            onClick={() => onChange(travelers - 1)}
-            className="grid size-11 place-items-center rounded-full border border-input transition-colors hover:bg-foreground hover:text-background disabled:opacity-50"
-          >
-            <Minus aria-hidden className="size-4" />
-          </button>
-          <output aria-live="polite" className="min-w-6 text-center text-lg font-bold">
-            {travelers}
-          </output>
-          <button
-            type="button"
-            aria-label="More travelers"
-            disabled={travelers >= MAX_TRAVELERS}
-            onClick={() => onChange(travelers + 1)}
-            className="grid size-11 place-items-center rounded-full border border-input transition-colors hover:bg-foreground hover:text-background disabled:opacity-50"
-          >
-            <Plus aria-hidden className="size-4" />
-          </button>
-        </div>
-      </div>
-    </PopoverContent>
-  </Popover>
-
+      <input type="hidden" name="n" value={travelers} />
+      <Popover>
+        <PopoverTrigger className={trigger}>
+          <SegmentText label="Who">
+            {travelers} {travelers === 1 ? "traveler" : "travelers"}
+          </SegmentText>
+        </PopoverTrigger>
+        <PopoverContent className="w-64" align="start">
+          <div className="flex items-center justify-between gap-3">
+            <span className="font-bold">Travelers</span>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                aria-label="Fewer travelers"
+                disabled={travelers <= 1}
+                onClick={() => onChange(travelers - 1)}
+                className="grid size-11 place-items-center rounded-full border border-input transition-colors hover:bg-foreground hover:text-background disabled:opacity-50"
+              >
+                <Minus aria-hidden className="size-4" />
+              </button>
+              <output
+                aria-live="polite"
+                className="min-w-6 text-center text-lg font-bold"
+              >
+                {travelers}
+              </output>
+              <button
+                type="button"
+                aria-label="More travelers"
+                disabled={travelers >= MAX_TRAVELERS}
+                onClick={() => onChange(travelers + 1)}
+                className="grid size-11 place-items-center rounded-full border border-input transition-colors hover:bg-foreground hover:text-background disabled:opacity-50"
+              >
+                <Plus aria-hidden className="size-4" />
+              </button>
+            </div>
+          </div>
+        </PopoverContent>
+      </Popover>
     </>
   );
 }
 
 export function TripSearch() {
   const params = useSearchParams();
-  const [dest, setDest] = useState(initialDestination(params.get("dest")));
+  const destParam = params.get("dest");
+  const [dest, setDest] = useState(initialDestination(destParam));
+  // A card link changes ?dest= on this same route without remounting, so follow it (dates stay as typed).
+  const [seenParam, setSeenParam] = useState(destParam);
+  if (destParam !== seenParam) {
+    setSeenParam(destParam);
+    setDest(initialDestination(destParam));
+  }
   const [from, setFrom] = useState("MNL");
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
@@ -217,7 +239,12 @@ export function TripSearch() {
 
       <WhenSegment start={start} end={end} onStart={onStart} onEnd={setEnd} />
       <WhoSegment travelers={travelers} onChange={setTravelers} />
-      <Button type="submit" variant="cta" disabled={!start || !end} className="h-14 rounded-full px-7 text-base">
+      <Button
+        type="submit"
+        variant="cta"
+        disabled={!start || !end}
+        className="h-14 rounded-full px-7 text-base"
+      >
         <Search aria-hidden />
         Estimate
       </Button>
