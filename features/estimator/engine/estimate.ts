@@ -11,6 +11,12 @@ import type {
 
 const CATEGORIES: readonly Category[] = ["stay", "food", "transport", "activities"];
 const MS_PER_DAY = 86_400_000;
+const CATEGORY_LABELS: Record<Category, string> = {
+  stay: "Stay",
+  food: "Food",
+  transport: "Local transport",
+  activities: "Activities",
+};
 
 const toCentavos = (amount: number, currency: Currency, rates: Rates) =>
   Math.round(amount * rates[currency] * 100);
@@ -43,7 +49,7 @@ export function estimate(
       price.unit === "per_room_night" ? rooms * nights : input.travelers * days;
     return {
       id: category,
-      label: category,
+      label: CATEGORY_LABELS[category],
       kind: category,
       tier,
       amount: toCentavos(price.amount * quantity, data.currency, rates),
