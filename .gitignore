@@ -47,3 +47,10 @@ next-env.d.ts
 
 # brainstorming mockups
 /.superpowers/
+
+
+# local agent tooling
+.agents/
+.claude/
+.mcp.json
+skills-lock.json

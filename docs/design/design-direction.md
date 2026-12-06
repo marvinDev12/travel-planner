@@ -1,0 +1,108 @@
+# Design direction: Biyahe
+
+Status: approved direction (concept B). Reference prototype: `app/proto/b` (temporary, never committed; see the implementation plan).
+
+## Product and audience
+
+A mobile-first cost estimator for Filipino DIY travelers going abroad. The first destinations are Bali and Thailand. The person is usually on a phone, often with a friend or partner, comparing options before booking. The tone is a calm, trustworthy money tool, not a travel brochure. Copy is English only. Light mode only; there is no theme toggle.
+
+## Design principles
+
+1. **Lead with the answer.** The estimated total and its range come first. The breakdown follows.
+2. **Show where the money goes.** One composition bar answers "what is eating my budget" at a glance.
+3. **Make the range honest.** State what the range means in words: "₱X if everything is local, ₱Y if everything is popular".
+4. **Warn rarely.** A price that has not been checked gets one clear notice. It is never repeated as a badge on every row.
+5. **Decisions stay one tap away.** Tier choice and actual-price entry live inside each line, with the price of every tier visible where the choice is made.
+6. **Plain words.** Sentence case, active verbs, peso amounts always with the ₱ sign and thousands separators.
+7. **No decoration without information.** Color encodes categories, the dashed line encodes the ticket/boarding-pass metaphor and nothing else.
+
+## Visual identity
+
+Concept: the trip as a boarding pass. A deep teal ticket carries the route and the total, a composition bar shows the split, and warm amber is reserved for the one action that matters.
+
+Avoid: gradients, glass blur, all-caps eyebrows, numbered markers, shadow stacks, identical rounded cards for everything.
+
+## Color tokens
+
+Light only. Hex values are the source of truth. The HSL column is for `app/globals.css` (shadcn variables are space-separated HSL).
+
+| Token | Hex | HSL | Use |
+|---|---|---|---|
+| tide | `#0E4F5C` | `190 74% 21%` | Ticket, selected tier, primary buttons, stay category |
+| foam | `#E9F3F2` | `174 29% 93%` | Page background, segmented-control track |
+| ink | `#0A2A33` | `193 67% 12%` | Body text, focus outline, text on amber |
+| sun | `#FFB000` | `41 100% 50%` | Primary call to action, activities category |
+| reef | `#2FA38F` | `170 55% 41%` | Food category |
+| lagoon | `#5BB5D6` | `196 60% 60%` | Transport category |
+| dusk | `#6B5BD6` | `248 60% 60%` | Flight category |
+| mist | `#9DB7B4` | `173 15% 67%` | Fees category |
+| white | `#FFFFFF` | `0 0% 100%` | Cards and sheets |
+| notice-bg / notice-text | `#FFF1CC` / `#6B4300` | `44 100% 90%` / `38 100% 21%` | The unverified-price notice |
+
+Mapping to the shadcn variables (implemented in `app/globals.css`): `--background` foam, `--foreground` ink, `--card` white, `--primary` tide, `--primary-foreground` white, `--secondary` and `--muted` foam, `--muted-foreground` ink at about 75% (`193 20% 32%`), `--accent` a light tide tint (`174 29% 87%`) used for hover states, `--ring` ink, `--border` tide at about 15% flattened to a solid (`190 20% 88%`), `--input` a darker tide tint (`190 19% 52%`, 3.3:1 on white) so field edges meet 3:1, `--destructive` `0 72% 45%` (4.8:1 with white). Sun is not mapped to `--accent`, because that would turn every hover amber; it is applied explicitly to the primary call to action. Category colors reuse `--chart-1` to `--chart-5` (stay, food, transport, activities, flight); fees use mist directly.
+
+Rules:
+- Text on tide is white. Text on sun is ink. Never place text on lagoon, reef or mist.
+- Body text uses ink at full strength; secondary text may use ink at 75% opacity and no lower.
+- Categories are never distinguished by color alone: the legend always carries the name and the percentage.
+
+## Typography
+
+Both families load through `next/font/google` as variable fonts, so there are no new packages.
+
+- **Bricolage Grotesque** for display: the wordmark, page headings, the total, and the route codes. Bold.
+- **Figtree** for everything else.
+- Amounts use `tabular-nums` everywhere so columns align.
+
+Scale (mobile / desktop): page heading 36 / 60 px, total 48 px, section heading 20 px, line label 16 px semibold, body and notes 14 to 16 px, never below 14 px for content that carries meaning. Line height 1.05 for display, 1.5 to 1.6 for body. Use `text-wrap: balance` on headings.
+
+## Spacing, shape and layout
+
+- Base unit 4 px. Page padding 20 px on mobile. Gaps between stacked blocks 16 px.
+- Radius: 24 px for the ticket and large panels, 12 px for inputs and buttons, full for segmented controls and notices.
+- Mobile content width max 448 px, centered. Desktop max 1024 px.
+- Borders are 1 px tide at 10 to 15% opacity. One soft shadow is allowed (the home form card). The sticky bar has a top border and no shadow.
+- Dashed divider: 2 px, used only inside the ticket and the home form to split route from details.
+
+## Screens
+
+**Home.** Wordmark, a short heading, one supporting sentence, and the existing trip form in a white panel. The route fields (destination, flying from) sit above the dashed divider and the details (dates, travelers) below it. The call to action is the only amber element. Desktop: heading left, form right.
+
+**Plan.**
+1. "Edit trip" link.
+2. Ticket: route (origin code, plane icon, destination), destination name, dates, nights and travelers, dashed divider, estimated total, range sentence.
+3. Line list, with the unverified notice above it when any shown price is unverified.
+4. Composition bar and legend ("Where the money goes"). On mobile it sits below the list; on desktop it sits under the ticket in a sticky left column.
+5. Save form.
+6. Mobile only: a fixed bottom bar with the estimated total, the range and a "Save budget" action.
+
+## Component patterns
+
+- **Ticket.** Tide panel, 24 px radius, white text, plane icon in sun.
+- **Composition bar.** 16 px tall, 2 px gaps, a text label for the whole bar (`role="img"`), and a two-column legend with swatch, name and percentage. Labels wrap and are never truncated.
+- **Category line (accordion).** A full-width button row: swatch, label, current level or "Your price", amount, chevron. It is at least 64 px tall. One category is open at a time. Open panel: segmented control, one-sentence note for the selected level, actual-price entry.
+- **Segmented control.** Three options in a foam pill. Each option shows the level name and its price for the whole line, so the cost of every choice is visible before choosing. Selected is tide with white text. Minimum height 56 px.
+- **Flight row.** Static (no levels): label, note, typical range, amount.
+- **Fees and extras.** One accordion row with the subtotal. Optional fees have a checkbox labelled "Include <fee>"; excluded fees are struck through and dimmed.
+- **Notice.** Full-pill, notice-bg with notice-text, 14 px semibold. One sentence saying what to do: "Price not checked yet. Confirm before booking."
+- **Buttons.** Primary: sun with ink text, 48 px tall, 12 px radius. Secondary: tide with white text. Links are underlined.
+- **Inputs and selects.** 48 px tall on mobile, white, 1 px border at tide 25%, 12 px radius.
+
+## Responsive behavior
+
+- 390 px is the design baseline; nothing may scroll horizontally from 320 px up.
+- Below 1024 px: single column, sticky bottom bar, composition below the list.
+- From 1024 px: two columns (380 px fixed left, flexible right), left column sticky, the bottom bar is hidden and Save budget sits under the list.
+- Date inputs and number fields use `min-w-0` so they never overflow their grid cell.
+
+## Accessibility requirements
+
+- Contrast: 4.5:1 for text, 3:1 for UI boundaries. All token pairings above pass; re-check any new pairing.
+- Every interactive target is at least 44 by 44 px, with 8 px between targets.
+- Visible focus on everything: a 2 px ink outline with 2 px offset. Never remove it.
+- Accordion rows expose `aria-expanded` (or use native `<details>`). Level choice is a real radio group or a set of links with `aria-current`; either way it has an accessible name that includes the category.
+- Information is never carried by color alone (legend text, "Selected", struck-through fees).
+- Respect `prefers-reduced-motion`: the only motion is the 150 ms chevron rotation, and it is disabled under reduced motion.
+- Form fields keep visible labels; the actual-price field has an accessible label naming the line.
+- Layout survives 200% zoom and long peso amounts.
+- Sticky bar accounts for the iOS safe area.

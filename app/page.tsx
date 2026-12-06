@@ -1,6 +1,5 @@
 import { EnvVarWarning } from "@/components/env-var-warning";
 import { AuthButton } from "@/components/auth-button";
-import { ThemeSwitcher } from "@/components/theme-switcher";
 import { TripForm } from "@/features/estimator/components/trip-form";
 import { hasEnvVars } from "@/lib/utils";
 import Link from "next/link";
@@ -43,7 +42,6 @@ export default function Home() {
               Supabase
             </a>
           </p>
-          <ThemeSwitcher />
         </footer>
       </div>
     </main>
