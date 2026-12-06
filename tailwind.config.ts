@@ -48,6 +48,10 @@ export default {
         },
         sun: "hsl(var(--sun))",
         mist: "hsl(var(--mist))",
+        notice: {
+          DEFAULT: "hsl(var(--notice))",
+          foreground: "hsl(var(--notice-foreground))",
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

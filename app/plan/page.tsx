@@ -14,11 +14,15 @@ import { getRates } from "@/features/estimator/rates-live";
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 async function Plan({ searchParams }: { searchParams: SearchParams }) {
-  const input = parseTripParams(await searchParams);
+  const params = await searchParams;
+  const input = parseTripParams(params);
   const data = input && destinations[input.destination];
   if (!input || !data) redirect("/");
 
-  const result = estimate(input, data, await getRates());
+  const rates = await getRates();
+  const result = estimate(input, data, rates);
+  // Only compared against category ids, so any other value just leaves every row closed.
+  const openId = typeof params["open"] === "string" ? params["open"] : "stay";
   return (
     <>
       <div className="contents lg:sticky lg:top-6 lg:grid lg:gap-4">
@@ -33,7 +37,7 @@ async function Plan({ searchParams }: { searchParams: SearchParams }) {
       </div>
       <div className="grid gap-4">
         <p className="text-sm text-muted-foreground">Prices are estimates.</p>
-        <BudgetLines input={input} estimate={result} data={data} />
+        <BudgetLines input={input} estimate={result} data={data} rates={rates} openId={openId} />
         <SaveBudgetForm input={input} defaultName={`${data.name} trip`} />
       </div>
     </>

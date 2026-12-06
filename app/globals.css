@@ -32,6 +32,8 @@
     --chart-5: 248 60% 60%;
     --sun: 41 100% 50%;
     --mist: 173 15% 67%;
+    --notice: 44 100% 90%;
+    --notice-foreground: 38 100% 21%;
     --radius: 0.75rem;
   }
 }
