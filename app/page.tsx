@@ -1,37 +1,31 @@
-import { EnvVarWarning } from "@/components/env-var-warning";
-import { AuthButton } from "@/components/auth-button";
+import { HowItWorks } from "@/components/how-it-works";
+import { HeroScene } from "@/components/scenes/hero-scene";
+import { SiteHeader } from "@/components/site-header";
+import { DestinationCards } from "@/features/estimator/components/destination-cards";
 import { TripForm } from "@/features/estimator/components/trip-form";
-import { hasEnvVars } from "@/lib/utils";
-import Link from "next/link";
-import { Suspense } from "react";
 
 export default function Home() {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col px-5 pb-10 pt-4 lg:max-w-5xl">
-      <header className="flex min-h-12 items-center justify-between gap-3 text-sm">
-        <Link href="/" className="flex min-h-11 items-center font-display text-lg font-bold">
-          Travel Planner
-        </Link>
-        {!hasEnvVars ? (
-          <EnvVarWarning />
-        ) : (
-          <Suspense>
-            <AuthButton />
-          </Suspense>
-        )}
-      </header>
-      <div className="flex flex-1 flex-col lg:flex-row lg:items-center lg:gap-20">
-        <div className="mt-8 lg:mt-0 lg:flex-1">
-          <h1 className="text-balance font-display text-4xl font-bold leading-[1.05] lg:text-6xl">
-            What will your trip really cost?
+    <main className="min-h-screen">
+      <section className="relative">
+        <HeroScene />
+        <div className="relative mx-auto w-full max-w-5xl px-5 pb-36 pt-4">
+          <SiteHeader />
+          <h1 className="mx-auto mt-10 max-w-3xl text-balance text-center font-display text-5xl font-extrabold leading-[0.98] tracking-tight lg:mt-16 lg:text-7xl">
+            Your next trip, priced in{" "}
+            <em className="inline-block animate-bob not-italic text-coral">pesos</em>.
           </h1>
-          <p className="mt-4 max-w-sm text-base leading-relaxed text-foreground/80">
-            Pick where you are going and when. You get a peso estimate you can adjust line by line.
+          <p className="mx-auto mt-4 max-w-md text-center text-lg text-foreground/80">
+            Pick a place. See the real cost of flights, stays, food and fun before you book a thing.
           </p>
+          <div id="search" className="mx-auto mt-8 max-w-4xl scroll-mt-4">
+            <TripForm />
+          </div>
         </div>
-        <div className="mt-8 rounded-3xl bg-card p-5 shadow-sm ring-1 ring-primary/10 lg:mt-0 lg:w-[440px] lg:p-7">
-          <TripForm />
-        </div>
+      </section>
+      <div className="mx-auto grid max-w-5xl gap-14 px-5 pb-16 pt-10">
+        <DestinationCards />
+        <HowItWorks />
       </div>
     </main>
   );
