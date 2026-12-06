@@ -28,7 +28,7 @@ export default function ProtectedPage() {
       </div>
       <div className="flex flex-col gap-2 items-start">
         <h2 className="font-bold text-2xl mb-4">Your user details</h2>
-        <pre className="text-xs font-mono p-3 rounded-2xl bg-card ring-1 ring-primary/10 max-h-32 overflow-auto">
+        <pre className="text-xs font-mono p-3 rounded-2xl bg-card ring-1 ring-primary/10 max-w-full max-h-32 overflow-auto">
           <Suspense>
             <UserDetails />
           </Suspense>

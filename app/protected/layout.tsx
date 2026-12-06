@@ -13,7 +13,7 @@ export default function ProtectedLayout({
           <div className="w-full max-w-5xl px-5 pt-4">
             <SiteHeader />
           </div>
-          <div className="flex-1 flex flex-col gap-20 max-w-5xl p-5">
+          <div className="flex-1 flex flex-col gap-20 w-full min-w-0 max-w-5xl p-5">
             {children}
           </div>
 
