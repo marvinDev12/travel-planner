@@ -22,3 +22,12 @@ export function formatDateRange(startIso: string, endIso: string): string {
   if (s.month !== e.month) return `${s.month} ${s.d} to ${e.month} ${e.d}, ${e.y}`;
   return `${s.month} ${s.d} to ${e.d}, ${e.y}`;
 }
+
+/** A stored timestamp as "Dec 6, 2026", in Philippine time so server and reader agree on the day. */
+export const formatSavedDate = (timestamp: string) =>
+  new Date(timestamp).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "Asia/Manila",
+  });

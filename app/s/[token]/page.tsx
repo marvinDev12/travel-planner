@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { CompositionBar } from "@/features/estimator/components/composition-bar";
 import { SnapshotTicket, SnapshotView } from "@/features/estimator/components/snapshot-view";
+import { formatSavedDate } from "@/features/estimator/format";
 import { parseSnapshot } from "@/features/estimator/snapshot";
 import { createClient } from "@/lib/supabase/server";
 
@@ -27,12 +28,12 @@ async function SharedBudget({ params }: { params: Params }) {
       <SnapshotTicket
         name={shared.name}
         estimate={estimate}
-        caption={`Saved ${new Date(shared.created_at).toLocaleDateString("en-PH")}.`}
+        caption={`Saved ${formatSavedDate(shared.created_at)}.`}
       />
       <p className="text-sm text-muted-foreground">Prices are estimates.</p>
       <SnapshotView estimate={estimate} />
       <CompositionBar estimate={estimate} />
-      <Link href="/" className={buttonVariants({ variant: "cta" }) + " font-bold"}>
+      <Link href="/" className={buttonVariants({ variant: "cta" }) + " w-fit font-bold"}>
         Plan your own trip budget
       </Link>
     </>
