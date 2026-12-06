@@ -9,6 +9,7 @@ const rates: Rates = { IDR: 0.01, THB: 1, PHP: 1 };
 const data: DestinationData = {
   id: "test",
   name: "Test",
+  airport: "TST",
   currency: "IDR",
   prices: [
     ["stay", "per_room_night", 100_000, 200_000, 400_000],

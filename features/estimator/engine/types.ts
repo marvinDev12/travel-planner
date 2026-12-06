@@ -44,6 +44,8 @@ export interface FlightRecord {
 export interface DestinationData {
   id: string;
   name: string;
+  /** IATA code of the main arrival airport. */
+  airport: string;
   currency: Currency;
   prices: PriceRecord[];
   fees: FeeRecord[];

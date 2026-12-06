@@ -58,6 +58,10 @@ describe.each(Object.values(destinations))("$name data", (data) => {
     }
   });
 
+  it("has a three-letter airport code", () => {
+    expect(data.airport).toMatch(/^[A-Z]{3}$/);
+  });
+
   it("has unique fee ids", () => {
     const ids = data.fees.map((f) => f.id);
     expect(new Set(ids).size).toBe(ids.length);

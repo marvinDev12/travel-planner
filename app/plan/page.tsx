@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { BudgetLines } from "@/features/estimator/components/budget-lines";
 import { SaveBudgetForm } from "@/features/estimator/components/save-budget-form";
+import { TripTicket } from "@/features/estimator/components/trip-ticket";
 import { destinations } from "@/features/estimator/data";
 import { estimate } from "@/features/estimator/engine/estimate";
 import { parseTripParams } from "@/features/estimator/params";
@@ -18,11 +20,12 @@ async function Plan({ searchParams }: { searchParams: SearchParams }) {
   const result = estimate(input, data, await getRates());
   return (
     <>
-      <h1 className="text-2xl font-bold">{data.name} budget</h1>
-      <p className="text-sm text-muted-foreground">
-        {input.travelers} traveler(s), {result.nights} nights, from {input.from}. Prices are
-        estimates.
-      </p>
+      <Link href="/" className="w-full max-w-2xl py-2 text-sm font-semibold underline">
+        Edit trip
+      </Link>
+      <h1 className="sr-only">{data.name} budget</h1>
+      <TripTicket input={input} estimate={result} data={data} />
+      <p className="text-sm text-muted-foreground">Prices are estimates.</p>
       <BudgetLines input={input} estimate={result} data={data} />
       <SaveBudgetForm input={input} defaultName={`${data.name} trip`} />
     </>
