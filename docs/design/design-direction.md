@@ -153,11 +153,10 @@ Spec: `docs/superpowers/specs/2026-12-06-playful-ui-redesign-design.md`. Seven s
 | Unfocused border `--input` `#679098` on white / foam / cream / sand | 3.49 / 3.08 / 3.12 / 3.2 | pass (was 2.92 on foam at 52% lightness) |
 | `--input` on sky `#c4ecf4` | 2.77 | no field sits directly on sky; fields are white or on foam, cream or sand |
 | Ink `#0A2A33` focus outline on white | 15.09 | pass |
-| White title on auth sunset (`#ff6f59`) | 2.74 | below 3:1, see limitations |
+| White auth title, lightest pixel behind each line, all six auth pages at 320, 390 and 1280 (title strip on mobile, tagline panel on desktop) | 8.05 to 9.04 (`#35555d` to `#0e505d`) | pass; a teal scrim (`from-primary` fading up over the sunset) sits under the mobile title |
 
 Focus on Input, Select trigger and FloatingField is a border change to tide plus a 15% glow; the border change alone meets 3:1 on every surface above.
 
 **Known limitations**
 - Clicking the same destination card again after the destination was changed by hand does not reselect it.
-- The auth title is white over the orange part of the sunset (2.2 to 2.7:1, above 3:1 only where it overlaps the dark wave). The text is large and has a drop shadow, but it is under the 3:1 floor on the upper line of wrapped titles.
 - Reduced motion: every `animate-*` element is set to `animation: none` (checked on home: 6 of 6 stop).

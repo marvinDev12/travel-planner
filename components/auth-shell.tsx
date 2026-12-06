@@ -24,7 +24,7 @@ export function AuthShell({
           <Link href="/" className="flex min-h-11 items-center font-display text-lg font-bold">
             Travel Planner
           </Link>
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2 max-lg:contents">
             {/* On mobile the title is lifted over the scene strip above. */}
             <h1 className="font-display text-3xl font-bold max-lg:absolute max-lg:left-6 max-lg:right-6 max-lg:top-[200px] max-lg:-translate-y-full max-lg:pb-6 max-lg:text-white max-lg:drop-shadow-sm">
               {title}
