@@ -1,12 +1,10 @@
 import { ChevronDown } from "lucide-react";
-import Link from "next/link";
-
-import { Badge } from "@/components/ui/badge";
 
 import type { Category, DestinationData, Estimate, Line, Rates, Tier, TripInput } from "../engine/types";
 import { formatPeso } from "../format";
 import { planHref } from "../params";
 import { tierAmounts } from "../tier-amounts";
+import { FeesGroup, FlightRow } from "./fixed-lines";
 import { OverrideForm } from "./override-form";
 import { TierPicker } from "./tier-picker";
 
@@ -77,39 +75,10 @@ function TierRow({ line, category, input, data, rates, open }: {
   );
 }
 
-function FixedRow({
-  line,
-  input,
-  removeHref,
-}: {
-  line: Line;
-  input: TripInput;
-  removeHref: string | null;
-}) {
-  return (
-    <li className="flex items-start justify-between gap-4 p-4">
-      <div className="grid gap-1">
-        <span className="font-semibold">{line.label}</span>
-        <span className="text-sm text-muted-foreground">{line.note}</span>
-        {line.overridden ? <Badge className="w-fit">your price</Badge> : null}
-        <OverrideForm input={input} line={line} />
-        {removeHref ? (
-          <Link href={removeHref} className="flex min-h-11 w-fit items-center text-sm font-semibold underline">
-            Remove
-          </Link>
-        ) : null}
-      </div>
-      <span className="font-semibold tabular-nums">{formatPeso(line.amount)}</span>
-    </li>
-  );
-}
-
 export function BudgetLines({ input, estimate, data, rates, openId }: BudgetLinesProps) {
-  const optionalIds = new Set(data.fees.filter((f) => f.optional).map((f) => f.id));
-  const withFee = (id: string, on: boolean) =>
-    planHref({ ...input, optionalFees: { ...input.optionalFees, [id]: on } });
-  const removedFees = data.fees.filter((f) => f.optional && input.optionalFees[f.id] === false);
   const unchecked = estimate.lines.some((l) => l.unverified && !l.overridden);
+  const flight = estimate.lines.find((l) => l.kind === "flight");
+  const fees = estimate.lines.filter((l) => l.kind === "fee");
 
   return (
     <div className="grid w-full max-w-2xl gap-4">
@@ -130,32 +99,11 @@ export function BudgetLines({ input, estimate, data, rates, openId }: BudgetLine
               rates={rates}
               open={openId === line.id}
             />
-          ) : (
-            <FixedRow
-              key={line.id}
-              line={line}
-              input={input}
-              removeHref={optionalIds.has(line.id) ? withFee(line.id, false) : null}
-            />
-          ),
+          ) : null,
         )}
+        {flight ? <FlightRow line={flight} input={input} /> : null}
+        <FeesGroup lines={fees} input={input} data={data} open={openId === "fees"} />
       </ul>
-      {removedFees.length > 0 ? (
-        <p className="text-sm">
-          Removed:{" "}
-          {removedFees.map((fee) => (
-            <Link key={fee.id} href={withFee(fee.id, true)} className="mr-3 inline-flex min-h-11 items-center underline">
-              add back {fee.label.toLowerCase()}
-            </Link>
-          ))}
-        </p>
-      ) : null}
-      <p className="text-lg font-semibold">
-        Total {formatPeso(estimate.total)}
-        <span className="block text-sm font-normal text-muted-foreground">
-          Cheapest {formatPeso(estimate.cheapest)} · Priciest {formatPeso(estimate.priciest)}
-        </span>
-      </p>
     </div>
   );
 }
