@@ -41,5 +41,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# supabase local
+/supabase/.temp/
+/supabase/.branches/
+
 # brainstorming mockups
 /.superpowers/
