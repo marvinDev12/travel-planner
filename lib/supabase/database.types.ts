@@ -23,7 +23,21 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            [_ in never]: never
+            "budgets": {
+                  Row: {
+                    "created_at": string,"id": string,"input": NonNullable<Json>,"name": string,"share_token": string | null,"snapshot": NonNullable<Json>,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"input": NonNullable<Json>,"name": string,"share_token"?: string | null,"snapshot": NonNullable<Json>,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"input"?: NonNullable<Json>,"name"?: string,"share_token"?: string | null,"snapshot"?: NonNullable<Json>,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                }
           }
           Views: {
             [_ in never]: never

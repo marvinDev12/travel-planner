@@ -13,6 +13,9 @@ export async function AuthButton() {
 
   return user ? (
     <div className="flex items-center gap-4">
+      <Link href="/budgets" className="underline">
+        My budgets
+      </Link>
       Hey, {user.email}!
       <LogoutButton />
     </div>

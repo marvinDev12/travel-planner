@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { BudgetLines } from "@/features/estimator/components/budget-lines";
+import { SaveBudgetForm } from "@/features/estimator/components/save-budget-form";
 import { destinations } from "@/features/estimator/data";
 import { estimate } from "@/features/estimator/engine/estimate";
 import { parseTripParams } from "@/features/estimator/params";
@@ -23,6 +24,7 @@ async function Plan({ searchParams }: { searchParams: SearchParams }) {
         estimates.
       </p>
       <BudgetLines input={input} estimate={result} data={data} />
+      <SaveBudgetForm input={input} defaultName={`${data.name} trip`} />
     </>
   );
 }
