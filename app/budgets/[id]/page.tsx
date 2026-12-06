@@ -1,10 +1,12 @@
 import { headers } from "next/headers";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 
 import { SharePanel } from "@/features/estimator/components/share-panel";
-import { SnapshotView } from "@/features/estimator/components/snapshot-view";
+import { CompositionBar } from "@/features/estimator/components/composition-bar";
+import { SnapshotTicket, SnapshotView } from "@/features/estimator/components/snapshot-view";
 import { parseSnapshot } from "@/features/estimator/snapshot";
 import { createClient } from "@/lib/supabase/server";
 
@@ -31,18 +33,20 @@ async function Budget({ params }: { params: Params }) {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">{data.name}</h1>
+      <Link href="/budgets" className="w-fit py-2 text-sm font-semibold underline">
+        My budgets
+      </Link>
+      <SnapshotTicket name={data.name} estimate={estimate} />
       <SnapshotView estimate={estimate} />
-      <div className="w-full max-w-2xl">
-        <SharePanel budgetId={id.data} shareUrl={shareUrl} />
-      </div>
+      <CompositionBar estimate={estimate} />
+      <SharePanel budgetId={id.data} shareUrl={shareUrl} />
     </>
   );
 }
 
 export default function BudgetPage({ params }: { params: Params }) {
   return (
-    <main className="min-h-screen flex flex-col items-center gap-4 p-5">
+    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col gap-4 p-5 lg:max-w-2xl">
       <Suspense fallback={<p>Loading...</p>}>
         <Budget params={params} />
       </Suspense>

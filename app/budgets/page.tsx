@@ -12,18 +12,31 @@ async function BudgetList() {
     .select("id, name, created_at, snapshot")
     .order("created_at", { ascending: false });
   if (error) throw new Error(`Could not load budgets: ${error.message}`);
-  if (data.length === 0) return <p>No saved budgets yet.</p>;
+  if (data.length === 0) {
+    return (
+      <p>
+        No saved budgets yet.{" "}
+        <Link href="/" className="font-semibold underline">
+          Plan a trip
+        </Link>{" "}
+        and save it here.
+      </p>
+    );
+  }
 
   return (
-    <ul className="divide-y rounded-md border w-full max-w-2xl">
+    <ul className="w-full divide-y overflow-hidden rounded-3xl border bg-card">
       {data.map((budget) => {
         const estimate = parseSnapshot(budget.snapshot);
         return (
-          <li key={budget.id} className="flex justify-between gap-4 p-3">
-            <Link href={`/budgets/${budget.id}`} className="font-medium underline">
-              {budget.name}
+          <li key={budget.id}>
+            <Link
+              href={`/budgets/${budget.id}`}
+              className="flex min-h-16 items-center justify-between gap-4 p-4 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            >
+              <span className="font-semibold">{budget.name}</span>
+              <span className="font-semibold tabular-nums">{estimate ? formatPeso(estimate.total) : "-"}</span>
             </Link>
-            <span className="tabular-nums">{estimate ? formatPeso(estimate.total) : "-"}</span>
           </li>
         );
       })}
@@ -33,8 +46,8 @@ async function BudgetList() {
 
 export default function BudgetsPage() {
   return (
-    <main className="min-h-screen flex flex-col items-center gap-4 p-5">
-      <h1 className="text-2xl font-bold">My budgets</h1>
+    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col gap-4 p-5 lg:max-w-2xl">
+      <h1 className="font-display text-3xl font-bold">My budgets</h1>
       <Suspense fallback={<p>Loading...</p>}>
         <BudgetList />
       </Suspense>

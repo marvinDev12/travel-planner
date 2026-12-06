@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { SnapshotView } from "@/features/estimator/components/snapshot-view";
+import { buttonVariants } from "@/components/ui/button";
+import { CompositionBar } from "@/features/estimator/components/composition-bar";
+import { SnapshotTicket, SnapshotView } from "@/features/estimator/components/snapshot-view";
 import { parseSnapshot } from "@/features/estimator/snapshot";
 import { createClient } from "@/lib/supabase/server";
 
@@ -22,12 +24,15 @@ async function SharedBudget({ params }: { params: Params }) {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">{shared.name}</h1>
-      <p className="text-sm text-muted-foreground">
-        Saved {new Date(shared.created_at).toLocaleDateString("en-PH")}. Prices are estimates.
-      </p>
+      <SnapshotTicket
+        name={shared.name}
+        estimate={estimate}
+        caption={`Saved ${new Date(shared.created_at).toLocaleDateString("en-PH")}.`}
+      />
+      <p className="text-sm text-muted-foreground">Prices are estimates.</p>
       <SnapshotView estimate={estimate} />
-      <Link href="/" className="underline">
+      <CompositionBar estimate={estimate} />
+      <Link href="/" className={buttonVariants({ variant: "cta" }) + " font-bold"}>
         Plan your own trip budget
       </Link>
     </>
@@ -36,7 +41,7 @@ async function SharedBudget({ params }: { params: Params }) {
 
 export default function SharedBudgetPage({ params }: { params: Params }) {
   return (
-    <main className="min-h-screen flex flex-col items-center gap-4 p-5">
+    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col gap-4 p-5 lg:max-w-2xl">
       <Suspense fallback={<p>Loading...</p>}>
         <SharedBudget params={params} />
       </Suspense>
