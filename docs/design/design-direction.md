@@ -127,7 +127,7 @@ Tailwind utilities (in `tailwind.config.ts`): `animate-drift` (clouds, 40 s), `a
 Spec: `docs/superpowers/specs/2026-12-06-playful-ui-redesign-design.md`. Seven stacked tasks: tokens and motion utilities, primitives (Select, Popover, FloatingField, cta Button), home (search bar, hero scene, destination cards), auth split screens, plan screen, budgets/saved/shared screens, final sweep.
 
 **What was built**
-- Home: sky-to-cream hero with sun, clouds, plane and waves, a pill search bar (where, flying from, when, who) and destination cards with scene art.
+- Home: sky-to-cream hero with sun, clouds, plane and waves, a pill search bar (where, flying from, when, who) and destination cards with scene art. Estimate shows a full-screen calculating screen (bobbing plane, changing messages) for at least 2.5 s.
 - Scene art: the plane and sun are Microsoft Fluent Emoji 3D PNGs (MIT, `components/scenes/fluent-emoji-LICENSE`); clouds and waves are inline SVG.
 - Auth: split screen with a sunset scene (title lifted over the scene strip on mobile) and floating-label fields.
 - Plan, budgets, saved and shared screens: shared page wash, entrance animation (`animate-rise`), restyled ticket, lines and bottom bar.
