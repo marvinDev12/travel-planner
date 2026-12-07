@@ -15,7 +15,7 @@ const MESSAGES = [
 ];
 const MESSAGE_MS = 800;
 
-// A modal <dialog> blocks the page behind it; Escape fires "cancel".
+// A modal <dialog> blocks the page behind it; Escape closes it.
 export function CalculatingScreen({ onCancel }: { onCancel: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [step, setStep] = useState(0);
@@ -37,7 +37,10 @@ export function CalculatingScreen({ onCancel }: { onCancel: () => void }) {
     <dialog
       ref={ref}
       aria-labelledby="calculating-title"
-      onCancel={onCancel}
+      // After close, so focus is back on Estimate first. Still open means effects re-ran.
+      onClose={(event) => {
+        if (!event.currentTarget.open) onCancel();
+      }}
       className={cn("m-0 h-dvh max-h-none w-screen max-w-none select-none text-foreground", washGradient)}
     >
       <div className="flex h-full flex-col items-center justify-center gap-6 p-6 text-center">
