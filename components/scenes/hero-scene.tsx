@@ -1,6 +1,8 @@
-import { Plane } from "lucide-react";
+import Image from "next/image";
 
 import { washGradient } from "@/components/page-wash";
+import airplane from "@/components/scenes/airplane-3d.png";
+import sun from "@/components/scenes/sun-3d.png";
 
 const CLOUD =
   "M20 50 Q20 30 42 32 Q50 12 76 22 Q96 14 104 36 Q124 38 120 54 Z";
@@ -22,20 +24,13 @@ const WAVE_FRONT =
 export function HeroScene() {
   return (
     <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden ${washGradient}`}>
-      <svg viewBox="-60 -60 120 120" className="absolute right-2 top-[68px] size-14 animate-sun sm:right-[6%] sm:top-16 sm:size-24 lg:size-32">
-        <g stroke="#FFB000" strokeWidth={5} strokeLinecap="round">
-          {Array.from({ length: 12 }, (_, i) => (
-            <line key={i} x1={0} y1={-38} x2={0} y2={-52} transform={`rotate(${i * 30})`} />
-          ))}
-        </g>
-        <circle r={30} fill="#FFB000" />
-      </svg>
+      <Image src={sun} alt="" loading="eager" className="absolute right-2 top-[68px] size-14 animate-sun sm:right-[6%] sm:top-16 sm:size-24 lg:size-32" />
       <Cloud className="absolute left-0 top-10 w-32 animate-drift" style={{ animationDelay: "-8s" }} />
       <Cloud
         className="absolute left-0 top-28 w-20 animate-drift"
         style={{ animationDuration: "55s", animationDelay: "-30s" }}
       />
-      <Plane className="absolute left-0 top-36 size-9 animate-fly text-primary" />
+      <Image src={airplane} alt="" loading="eager" className="absolute left-0 top-36 size-9 animate-fly" />
       <svg viewBox="0 0 1600 150" preserveAspectRatio="none" className="absolute bottom-0 left-0 h-28 w-[200%] animate-wave lg:h-36">
         <path d={WAVE_BACK} className="fill-[#2FA38F]" />
         <path d={WAVE_FRONT} className="fill-primary" />

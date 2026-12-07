@@ -128,6 +128,7 @@ Spec: `docs/superpowers/specs/2026-12-06-playful-ui-redesign-design.md`. Seven s
 
 **What was built**
 - Home: sky-to-cream hero with sun, clouds, plane and waves, a pill search bar (where, flying from, when, who) and destination cards with scene art.
+- Scene art: the plane and sun are Microsoft Fluent Emoji 3D PNGs (MIT, `components/scenes/fluent-emoji-LICENSE`); clouds and waves are inline SVG.
 - Auth: split screen with a sunset scene (title lifted over the scene strip on mobile) and floating-label fields.
 - Plan, budgets, saved and shared screens: shared page wash, entrance animation (`animate-rise`), restyled ticket, lines and bottom bar.
 - Scene art (hero, auth, destination cards, ticket) uses fixed hex colors on purpose. It is decorative, carries no text, and is not themed.
