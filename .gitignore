@@ -45,6 +45,9 @@ next-env.d.ts
 /supabase/.temp/
 /supabase/.branches/
 
+# paid generation test output
+/gate-output/
+
 # brainstorming mockups
 /.superpowers/
 
