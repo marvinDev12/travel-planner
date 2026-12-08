@@ -20,6 +20,30 @@ const first = <T>(list: T[]): T => {
 const at = <T>(list: T[], index: number): T => first(list.slice(index));
 
 describe("validateGenerated", () => {
+  it("stores whole amounts only, since the reader rejects fractions", () => {
+    const r = validateGenerated(
+      changed((a) => {
+        first(a.prices).amount = 400_000.4;
+        first(a.fees).amount = 9.99;
+        first(a.flights).low = 5_000.5;
+      }),
+      ctx,
+    );
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const amounts = [...r.data.prices.map((p) => p.amount), ...r.data.fees.map((f) => f.amount), ...r.data.flights.flatMap((f) => [f.low, f.high])];
+    expect(amounts.every(Number.isInteger)).toBe(true);
+    expect(r.data.fees[0]?.amount).toBe(10);
+  });
+
+  it("rejects a Philippine place even when the model says ok", () => {
+    expect(validateGenerated(changed((a) => (a.countryCode = "ph")), ctx)).toEqual({
+      ok: false,
+      reason: "rejected",
+      verdict: "domestic",
+    });
+  });
+
   it("builds DestinationData from a good answer", () => {
     const r = validateGenerated(good, ctx);
     expect(r.ok).toBe(true);

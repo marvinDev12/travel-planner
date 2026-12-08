@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getDestination } from "../destinations-repo";
 import { estimate } from "../engine/estimate";
 import { destinationId, parseTripParams, planHref } from "../params";
+import { hasRatesFor } from "../rates";
 import { getRates } from "../rates-live";
 
 const nameSchema = z.string().trim().min(1).max(100);
@@ -34,7 +35,10 @@ export async function saveBudget(formData: FormData): Promise<void> {
   }
 
   const name = nameSchema.safeParse(fields.name).data ?? `${data.name} trip`;
-  const snapshot = estimate(input, data, await getRates());
+  const rates = await getRates();
+  // The plan page explains the missing rates; saving would only throw.
+  if (!hasRatesFor(data, rates)) redirect(planHref(input));
+  const snapshot = estimate(input, data, rates);
   const { data: saved, error } = await supabase
     .from("budgets")
     .insert({ name, input: toJson(input), snapshot: toJson(snapshot) })

@@ -13,6 +13,7 @@ import { TripTicket } from "@/features/estimator/components/trip-ticket";
 import { getDestination } from "@/features/estimator/destinations-repo";
 import { estimate } from "@/features/estimator/engine/estimate";
 import { destinationId, parseTripParams } from "@/features/estimator/params";
+import { hasRatesFor } from "@/features/estimator/rates";
 import { getRates } from "@/features/estimator/rates-live";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -25,6 +26,9 @@ async function Plan({ searchParams }: { searchParams: SearchParams }) {
   if (!input || !data) redirect("/");
 
   const rates = await getRates();
+  if (!hasRatesFor(data, rates)) {
+    return <p role="alert">Exchange rates are unavailable right now. Please try again in a few minutes.</p>;
+  }
   const result = estimate(input, data, rates);
   // Only compared against category ids, so any other value just leaves every row closed.
   const openId = typeof params["open"] === "string" ? params["open"] : "stay";

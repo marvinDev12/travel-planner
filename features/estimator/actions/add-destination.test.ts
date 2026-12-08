@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { placeholderRates } from "../rates";
 import { baliFixture } from "../test-fixtures";
 import { addDestination } from "./add-destination";
 
 type Row = { id: string; country_code: string };
 
+const live = { PHP: 1, VND: 0.002 };
 const state = {
+  rates: live as Record<string, number>,
   signedIn: true,
   claim: "ok",
   rows: [] as Row[],
@@ -31,7 +34,8 @@ const updateTag = vi.fn();
 vi.mock("@/lib/supabase/server", () => ({ createClient: () => Promise.resolve(userClient) }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => admin() }));
 vi.mock("../generation/generate", () => ({ MODEL: "m", generateDestination: (...args: unknown[]) => generate(...args) }));
-vi.mock("../rates-live", () => ({ getRates: () => Promise.resolve({ PHP: 1, VND: 0.002 }) }));
+vi.mock("../rates-live", () => ({ getRates: () => Promise.resolve(state.rates) }));
+vi.mock("../destinations-repo", () => ({ listDestinations: () => Promise.resolve(state.rows) }));
 vi.mock("next/cache", () => ({ updateTag: (tag: string) => updateTag(tag) }));
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
@@ -54,7 +58,7 @@ beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.stubEnv("OPEN_API_KEY", "sk-test");
   vi.stubEnv("SUPABASE_SECRET_KEY", "secret");
-  Object.assign(state, { signedIn: true, claim: "ok", rows: [], insertError: null });
+  Object.assign(state, { rates: live, signedIn: true, claim: "ok", rows: [], insertError: null });
   generate.mockResolvedValue(success);
 });
 
@@ -75,6 +79,26 @@ describe("addDestination", () => {
   it("redirects to a place we already have without generating", async () => {
     state.rows = [{ id: "da-nang", country_code: "VN" }];
     await expect(submit("  Da Nang ")).rejects.toThrow("REDIRECT /?dest=da-nang#search");
+    expect(rpc).not.toHaveBeenCalled();
+    expect(generate).not.toHaveBeenCalled();
+  });
+
+  it.each(["Danang", "da nang"])("opens the stored place for the spelling %j without paying again", async (place) => {
+    state.rows = [{ id: "da-nang", country_code: "VN" }];
+    await expect(submit(place)).rejects.toThrow("REDIRECT /?dest=da-nang#search");
+    expect(rpc).not.toHaveBeenCalled();
+    expect(generate).not.toHaveBeenCalled();
+  });
+
+  it("locks different spellings of a new place together", async () => {
+    await expect(submit("Da Nang")).rejects.toThrow("REDIRECT");
+    expect(rpc).toHaveBeenCalledWith("claim_destination_request", { p_slug: "danang" });
+    expect(rpc).toHaveBeenCalledWith("finish_destination_request", { p_slug: "danang" });
+  });
+
+  it("does not start research while exchange rates are unavailable", async () => {
+    state.rates = placeholderRates;
+    expect((await submit("Osaka")).error).toBe("Exchange rates are unavailable right now. Please try again later.");
     expect(rpc).not.toHaveBeenCalled();
     expect(generate).not.toHaveBeenCalled();
   });
@@ -117,13 +141,13 @@ describe("addDestination", () => {
 
   it("opens the stored place instead of overwriting it", async () => {
     state.rows = [{ id: "da-nang", country_code: "VN" }];
-    await expect(submit("Danang")).rejects.toThrow("REDIRECT /?dest=da-nang#search");
+    await expect(submit("Tourane")).rejects.toThrow("REDIRECT /?dest=da-nang#search");
     expect(insert).not.toHaveBeenCalled();
   });
 
   it("adds the country to the id when another country has that name", async () => {
     state.rows = [{ id: "da-nang", country_code: "XX" }];
-    await expect(submit("Danang")).rejects.toThrow("REDIRECT /?dest=da-nang-vn#search");
+    await expect(submit("Tourane")).rejects.toThrow("REDIRECT /?dest=da-nang-vn#search");
     expect(insert).toHaveBeenCalledWith(
       expect.objectContaining({ id: "da-nang-vn", data: expect.objectContaining({ id: "da-nang-vn" }) }),
     );

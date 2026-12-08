@@ -108,13 +108,14 @@ function buildPrices(
         return [];
       }
       const cited = seenOnly(price.sources, ctx.seenUrls);
-      if (!isAmount(price.amount)) errors.push(`${category} ${tier} amount is out of range`);
+      const amount = Math.round(price.amount);
+      if (!isAmount(amount)) errors.push(`${category} ${tier} amount is out of range`);
       if (cited.length === 0) errors.push(`${category} ${tier} has no source from your searches`);
       return [
         {
           category,
           tier,
-          amount: price.amount,
+          amount,
           unit: category === "stay" ? ("per_room_night" as const) : ("per_person_day" as const),
           note: clip(price.note, 200),
           lastVerified: null,
@@ -140,7 +141,8 @@ function buildFlights(
       errors.push(`Missing flights from ${from}`);
       return [];
     }
-    const { low, high } = flight;
+    const low = Math.round(flight.low);
+    const high = Math.round(flight.high);
     const cited = seenOnly(flight.sources, ctx.seenUrls);
     if (!isAmount(low) || !isAmount(high) || low > high) errors.push(`Bad flight range from ${from}`);
     if (cited.length === 0) errors.push(`Flights from ${from} have no source from your searches`);
@@ -161,12 +163,13 @@ function buildFees(answer: Generated, ctx: ValidationContext): DestinationData["
     const fee = answer.fees.find((f) => f.id === id);
     if (!fee) return [];
     const cited = seenOnly(fee.sources, ctx.seenUrls);
-    if (cited.length === 0 || !isAmount(fee.amount) || !ctx.currencies.has(fee.currency)) return [];
+    const amount = Math.round(fee.amount);
+    if (cited.length === 0 || !isAmount(amount) || !ctx.currencies.has(fee.currency)) return [];
     return [
       {
         id,
         label: clip(fee.label, 80),
-        amount: fee.amount,
+        amount,
         currency: fee.currency,
         ...rule,
         note: clip(fee.note, 200),
@@ -185,6 +188,9 @@ export function validateGenerated(raw: unknown, ctx: ValidationContext): Validat
   }
   const answer = parsed.data;
   if (answer.verdict !== "ok") return { ok: false, reason: "rejected", verdict: answer.verdict };
+
+  // Not left to the model's verdict: only trips abroad are supported.
+  if (answer.countryCode.toUpperCase() === "PH") return { ok: false, reason: "rejected", verdict: "domestic" };
 
   const errors: string[] = [];
   const name = clip(answer.name, 80);
