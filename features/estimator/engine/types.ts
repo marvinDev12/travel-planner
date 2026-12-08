@@ -1,10 +1,14 @@
 export type Tier = "local" | "mid" | "popular";
 export type Category = "stay" | "food" | "transport" | "activities";
 export type Airport = "MNL" | "CEB" | "CRK" | "DVO";
-export type Currency = "IDR" | "THB" | "PHP";
+/** ISO 4217 code. */
+export type Currency = string;
 
 /** PHP per 1 unit of the currency. PHP is always 1. */
 export type Rates = Record<Currency, number>;
+
+/** Web pages a generated amount came from. */
+type Sources = string[];
 
 /** ISO date (YYYY-MM-DD) the price was checked against a real source, or null if unverified. */
 export type LastVerified = string | null;
@@ -17,6 +21,7 @@ export interface PriceRecord {
   unit: "per_room_night" | "per_person_day";
   note: string;
   lastVerified: LastVerified;
+  sources?: Sources;
 }
 
 export interface FeeRecord {
@@ -29,6 +34,7 @@ export interface FeeRecord {
   optional: boolean;
   note: string;
   lastVerified: LastVerified;
+  sources?: Sources;
 }
 
 export interface FlightRecord {
@@ -39,6 +45,7 @@ export interface FlightRecord {
   low: number;
   high: number;
   lastVerified: LastVerified;
+  sources?: Sources;
 }
 
 export interface DestinationData {

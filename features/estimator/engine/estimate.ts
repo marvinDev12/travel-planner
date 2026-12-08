@@ -18,8 +18,11 @@ const CATEGORY_LABELS: Record<Category, string> = {
   activities: "Activities",
 };
 
-const toCentavos = (amount: number, currency: Currency, rates: Rates) =>
-  Math.round(amount * rates[currency] * 100);
+function toCentavos(amount: number, currency: Currency, rates: Rates): number {
+  const rate = rates[currency];
+  if (rate === undefined) throw new Error(`No exchange rate for ${currency}`);
+  return Math.round(amount * rate * 100);
+}
 
 function parseDate(value: string): number {
   const time = /^\d{4}-\d{2}-\d{2}$/.test(value) ? Date.parse(value) : Number.NaN;

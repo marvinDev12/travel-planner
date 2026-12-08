@@ -48,6 +48,10 @@ const line = (input: TripInput, id: string, d = data) =>
   estimate(input, d, rates).lines.find((l) => l.id === id)?.amount;
 
 describe("estimate", () => {
+  it("throws when a currency has no exchange rate", () => {
+    expect(() => estimate(trip, data, { PHP: 1 })).toThrow(/No exchange rate for IDR/);
+  });
+
   it("derives nights and days from the dates", () => {
     const result = estimate(trip, data, rates);
     expect([result.nights, result.days]).toEqual([6, 7]);
