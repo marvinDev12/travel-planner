@@ -8,7 +8,7 @@ import { getRates, RATES_URL, parseRates } from "../rates-live";
 import { generateDestination } from "./generate";
 
 const PRICES = { "gpt-6-luna": [0.1, 0.5], "gpt-6.1-terra": [1, 5] } as const;
-const model = process.env["GATE_MODEL"] === "gpt-6.1-terra" ? "gpt-6.1-terra" : "gpt-6-luna";
+const model = process.env["GATE_MODEL"] === "gpt-6-luna" ? "gpt-6-luna" : "gpt-6.1-terra";
 
 describe.skipIf(!process.env["RUN_GATE"])("generation quality gate", () => {
   it.each(["Bali", "Bangkok", "Da Nang"])(

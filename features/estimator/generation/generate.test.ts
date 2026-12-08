@@ -72,7 +72,7 @@ describe("generateDestination", () => {
     const fetch = stub(reply());
     await run(fetch);
     const instructions = String(sent(fetch)["instructions"]);
-    for (const rule of ["two travelers sharing", "whole room", "round trip", "airport-transfer", "Numbeo"]) {
+    for (const rule of ["two travelers sharing", "whole room", "round trip", "airport-transfer", "Numbeo", "cheapest", "typical"]) {
       expect(instructions).toContain(rule);
     }
   });

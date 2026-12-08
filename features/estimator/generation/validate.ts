@@ -9,9 +9,7 @@ const CATEGORIES = ["stay", "food", "transport", "activities"] as const;
 const FEES = new Map([
   ["airport-transfer", { unit: "per_trip", optional: false }],
   ["atm-card-fees", { unit: "per_trip", optional: false }],
-  ["travel-insurance", { unit: "per_person", optional: true }],
   ["esim", { unit: "per_person", optional: true }],
-  ["checked-baggage", { unit: "per_person", optional: true }],
 ] as const);
 
 // Plain types only: this schema is also sent to OpenAI, whose strict mode rejects most keywords.

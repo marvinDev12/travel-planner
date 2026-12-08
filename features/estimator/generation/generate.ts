@@ -5,6 +5,8 @@ import { generatedSchema, validateGenerated, type Verdict } from "./validate";
 
 const OPENAI_URL = "https://api.openai.com/v1/responses";
 const DEFAULT_TIMEOUT_MS = 270_000;
+/** Chosen at the 2026-12-08 quality gate. */
+export const MODEL = "gpt-6.1-terra";
 const ATTEMPTS = 2;
 // Their terms forbid building our own price figures from their data.
 const BLOCKED_HOSTS = /(^|\.)(google|foursquare|tripadvisor|viator|booking|agoda|numbeo)\./;
@@ -27,10 +29,11 @@ Each note is one sentence giving the figure found on the page and any calculatio
 fees: use only these ids, each at most once, and leave one out if you find no price for it.
 airport-transfer: round trip between airport and city for both travelers together.
 atm-card-fees: one trip's ATM and card charges for both travelers together.
-travel-insurance, esim, checked-baggage: per person for a one week trip, baggage both ways.
+esim: per person for a one week trip.
 flights: economy round trip per person in PHP from each of MNL, CEB, CRK and DVO, taken from a
-page that shows a round trip fare for that route. Never double a one-way fare without saying so,
-and never guess a range the page does not show.
+page about that exact route which shows round trip fares. low is the cheapest round trip fare it
+shows and high is the typical or average one. Never double a one-way fare, never cite a general
+flights page, and never guess a figure the page does not show.
 Every row lists in sources only URLs that your searches returned and that state the figure used.
 Never use Google, Foursquare, Tripadvisor, Viator, Booking.com, Agoda or Numbeo pages as sources.
 countryCode is ISO 3166-1 alpha-2. airport is the IATA code of the main arrival airport.`;

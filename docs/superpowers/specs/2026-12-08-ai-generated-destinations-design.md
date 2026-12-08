@@ -97,6 +97,14 @@ The model does not decide visa, travel tax or tourist levy amounts. They come fr
 
 Vercel. With Fluid compute the function limit is 300 s (from search results of Vercel's docs, 2026-12-08), so generation runs inside the request with no background job. Set `maxDuration = 300` on the route that generates, and give the OpenAI calls, including the retry, an overall deadline below that.
 
+### Changes accepted at the quality gate (2026-12-08)
+
+- Model: `gpt-6.1-terra`.
+- Flights: `low` is the cheapest and `high` the typical round-trip fare on a route page.
+- Travel insurance and checked baggage are fixed PHP allowances for every destination (800 and 2,000, unverified), not generated.
+- The model may set only airport transfer, ATM or card fees and eSIM; code fixes their units. Numbeo is not used as a source.
+- The OpenAI key env var is `OPEN_API_KEY`.
+
 ### Quality gate (first milestone)
 
 A script generates Bali, Bangkok and Da Nang through the real OpenAI call and validation. The founder judges the numbers, plus measured cost and time. UI and database work start only if accepted. If `gpt-6-luna` fails, try `gpt-6.1-terra`; if that fails, stop and rethink. (Designer's call.) Needs an OpenAI API key and a project spend limit from the founder.
