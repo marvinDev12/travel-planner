@@ -39,6 +39,7 @@ function TierRow({ line, category, input, data, rates, open }: {
   // Each link carries `open` so the row stays open after the server round trip.
   const hrefFor = (next: Tier) =>
     `${planHref({ ...input, tiers: { ...input.tiers, [category]: next } })}&open=${category}`;
+  const hrefs = { local: hrefFor("local"), mid: hrefFor("mid"), popular: hrefFor("popular") };
   const note = data.prices.find((p) => p.category === category && p.tier === tier)?.note;
 
   return (
@@ -62,7 +63,7 @@ function TierRow({ line, category, input, data, rates, open }: {
           <TierPicker
             label={line.label}
             current={tier}
-            hrefFor={hrefFor}
+            hrefs={hrefs}
             amounts={tierAmounts(input, data, rates, category)}
           />
           <p className="text-sm leading-relaxed">{note}</p>
