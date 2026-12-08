@@ -18,8 +18,11 @@ const CATEGORY_LABELS: Record<Category, string> = {
   activities: "Activities",
 };
 
-const toCentavos = (amount: number, currency: Currency, rates: Rates) =>
-  Math.round(amount * rates[currency] * 100);
+function toCentavos(amount: number, currency: Currency, rates: Rates): number {
+  const rate = rates[currency];
+  if (rate === undefined) throw new Error(`No exchange rate for ${currency}`);
+  return Math.round(amount * rate * 100);
+}
 
 function parseDate(value: string): number {
   const time = /^\d{4}-\d{2}-\d{2}$/.test(value) ? Date.parse(value) : Number.NaN;
@@ -53,6 +56,7 @@ function fixedLines(
       note: `Typical ${flight.low}-${flight.high} PHP per person`,
       unverified: flight.lastVerified === null,
       overridden: false,
+      ...(flight.sources && { sources: flight.sources }),
     },
     ...data.fees
       .filter((fee) => !fee.optional || input.optionalFees[fee.id] !== false)
@@ -68,6 +72,7 @@ function fixedLines(
         note: fee.note,
         unverified: fee.lastVerified === null,
         overridden: false,
+        ...(fee.sources && { sources: fee.sources }),
       })),
   ];
   return lines.map((line) => applyOverride(line, input.overrides));
@@ -102,6 +107,7 @@ export function estimate(
       note: price.note,
       unverified: price.lastVerified === null,
       overridden: false,
+      ...(price.sources && { sources: price.sources }),
     };
     return applyOverride(line, input.overrides);
   };

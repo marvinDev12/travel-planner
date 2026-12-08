@@ -7,18 +7,24 @@ import { getRates, parseRates } from "./rates-live";
 
 afterEach(() => vi.unstubAllGlobals());
 
+const body = { result: "success", rates: { PHP: 1, IDR: 250, THB: 0.5, VND: 400 } };
+const parsed = { PHP: 1, IDR: 0.004, THB: 2, VND: 0.0025 };
+
 describe("parseRates", () => {
   it("inverts units-per-peso into pesos-per-unit", () => {
-    const rates = parseRates({ rates: { IDR: 250, THB: 0.5 } });
-    expect(rates).toEqual({ IDR: 0.004, THB: 2, PHP: 1 });
+    expect(parseRates(body)).toEqual(parsed);
   });
 
-  it.each([[null], [{}], [{ rates: { IDR: 250 } }], [{ rates: { IDR: 0, THB: 1 } }], [{ rates: { IDR: "x", THB: 1 } }]])(
-    "returns null for malformed data (%j)",
-    (body) => {
-      expect(parseRates(body)).toBeNull();
-    },
-  );
+  it.each([
+    [null],
+    [{}],
+    [{ result: "error", rates: body.rates }],
+    [{ result: "success" }],
+    [{ result: "success", rates: { IDR: 0 } }],
+    [{ result: "success", rates: { IDR: "x" } }],
+  ])("returns null for malformed data (%j)", (bad) => {
+    expect(parseRates(bad)).toBeNull();
+  });
 });
 
 describe("getRates", () => {
@@ -26,8 +32,8 @@ describe("getRates", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: init.ok, status: init.status ?? 200, json: async () => init.json }));
 
   it("returns live rates when the fetch succeeds", async () => {
-    respond({ ok: true, json: { rates: { IDR: 250, THB: 0.5 } } });
-    expect(await getRates()).toEqual({ IDR: 0.004, THB: 2, PHP: 1 });
+    respond({ ok: true, json: body });
+    expect(await getRates()).toEqual(parsed);
   });
 
   it("returns the placeholder rates when the fetch rejects", async () => {

@@ -1,12 +1,11 @@
 import { expect, it } from "vitest";
 
-import { destinations } from "./data";
 import { estimate } from "./engine/estimate";
 import type { TripInput } from "./engine/types";
 import { placeholderRates } from "./rates";
+import { baliFixture as bali } from "./test-fixtures";
 import { tierAmounts } from "./tier-amounts";
 
-const bali = destinations["bali"];
 const input: TripInput = {
   destination: "bali",
   from: "MNL",
@@ -19,7 +18,6 @@ const input: TripInput = {
 };
 
 it("matches the line amount the engine gives after choosing each tier", () => {
-  if (!bali) throw new Error("bali data missing");
   const amounts = tierAmounts(input, bali, placeholderRates, "food");
   expect(amounts.local).toBeLessThan(amounts.mid);
   expect(amounts.mid).toBeLessThan(amounts.popular);
@@ -28,7 +26,6 @@ it("matches the line amount the engine gives after choosing each tier", () => {
 });
 
 it("ignores an actual price entered for the same line", () => {
-  if (!bali) throw new Error("bali data missing");
   const withOverride = { ...input, overrides: { food: 123_456 } };
   expect(tierAmounts(withOverride, bali, placeholderRates, "food")).toEqual(
     tierAmounts(input, bali, placeholderRates, "food"),

@@ -4,20 +4,21 @@ import { z } from "zod";
 import type { Rates } from "./engine/types";
 import { placeholderRates } from "./rates";
 
-// Frankfurter publishes ECB reference rates: free, no API key.
-const RATES_URL = "https://api.frankfurter.dev/v1/latest?base=PHP&symbols=IDR,THB";
+// ExchangeRate-API's open endpoint: free, no API key, attribution required.
+export const RATES_URL = "https://open.er-api.com/v6/latest/PHP";
 const FETCH_TIMEOUT_MS = 3000;
 
 const responseSchema = z.object({
-  rates: z.object({ IDR: z.number().positive(), THB: z.number().positive() }),
+  result: z.literal("success"),
+  rates: z.record(z.string(), z.number().positive()),
 });
 
 /** The API returns foreign units per 1 PHP; the engine wants PHP per 1 foreign unit. */
 export function parseRates(body: unknown): Rates | null {
   const parsed = responseSchema.safeParse(body);
   if (!parsed.success) return null;
-  const { IDR, THB } = parsed.data.rates;
-  return { IDR: 1 / IDR, THB: 1 / THB, PHP: 1 };
+  const inverted = Object.entries(parsed.data.rates).map(([code, perPeso]) => [code, 1 / perPeso]);
+  return { ...Object.fromEntries(inverted), PHP: 1 };
 }
 
 // Throws on any failure so a failed lookup is never cached; getRates() handles the fallback.

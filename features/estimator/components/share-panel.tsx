@@ -14,10 +14,10 @@ export function SharePanel({ budgetId, shareUrl }: SharePanelProps) {
 
   if (!shareUrl) {
     return (
-      <form action={startSharing} className="grid gap-2">
+      <form action={startSharing} className="grid gap-2 rounded-3xl bg-card p-5 ring-1 ring-primary/10">
         {idField}
         <p className="text-sm text-muted-foreground">Not shared. Only you can see this budget.</p>
-        <Button type="submit" variant="outline" className="w-fit">
+        <Button type="submit" variant="cta" className="w-fit font-bold">
           Create share link
         </Button>
       </form>
@@ -25,7 +25,7 @@ export function SharePanel({ budgetId, shareUrl }: SharePanelProps) {
   }
 
   return (
-    <form action={stopSharing} className="grid gap-2">
+    <form action={stopSharing} className="grid gap-2 rounded-3xl bg-card p-5 ring-1 ring-primary/10">
       {idField}
       <p className="text-sm text-muted-foreground">
         Anyone with this link can view the budget as saved. They cannot edit it.

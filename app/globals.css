@@ -23,7 +23,7 @@
     --destructive: 0 72% 45%;
     --destructive-foreground: 0 0% 100%;
     --border: 190 20% 88%;
-    --input: 190 19% 52%;
+    --input: 190 19% 50%;
     --ring: 193 67% 12%;
     --chart-1: 190 74% 21%;
     --chart-2: 170 55% 41%;
@@ -31,6 +31,7 @@
     --chart-4: 41 100% 50%;
     --chart-5: 248 60% 60%;
     --sun: 41 100% 50%;
+    --coral: 9 100% 39%;
     --mist: 173 15% 67%;
     --notice: 44 100% 90%;
     --notice-foreground: 38 100% 21%;
@@ -44,5 +45,20 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="animate-"] {
+    animation: none !important;
+  }
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+  }
+  [class*="hover:"],
+  [class*="active:"] {
+    transform: none !important;
   }
 }

@@ -22,3 +22,23 @@ export function formatDateRange(startIso: string, endIso: string): string {
   if (s.month !== e.month) return `${s.month} ${s.d} to ${e.month} ${e.d}, ${e.y}`;
   return `${s.month} ${s.d} to ${e.d}, ${e.y}`;
 }
+
+/** A stored timestamp as "Dec 6, 2026", in Philippine time so server and reader agree on the day. */
+export const formatSavedDate = (timestamp: string) =>
+  new Date(timestamp).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "Asia/Manila",
+  });
+
+const UNITS = {
+  per_room_night: "per room per night",
+  per_person_day: "per person per day",
+  per_person: "per person",
+  per_trip: "per trip",
+} as const;
+
+/** The unit price an amount was built from, e.g. "IDR 150,000 per person". */
+export const formatBasis = (amount: number, currency: string, unit: keyof typeof UNITS) =>
+  `${new Intl.NumberFormat("en-PH", { style: "currency", currency, currencyDisplay: "code", maximumFractionDigits: 0 }).format(amount)} ${UNITS[unit]}`;

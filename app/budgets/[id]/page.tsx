@@ -1,10 +1,14 @@
 import { headers } from "next/headers";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 
+import { PageWash } from "@/components/page-wash";
+import { SiteHeader } from "@/components/site-header";
 import { SharePanel } from "@/features/estimator/components/share-panel";
-import { SnapshotView } from "@/features/estimator/components/snapshot-view";
+import { CompositionBar } from "@/features/estimator/components/composition-bar";
+import { SnapshotTicket, SnapshotView } from "@/features/estimator/components/snapshot-view";
 import { parseSnapshot } from "@/features/estimator/snapshot";
 import { createClient } from "@/lib/supabase/server";
 
@@ -31,9 +35,17 @@ async function Budget({ params }: { params: Params }) {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">{data.name}</h1>
-      <SnapshotView estimate={estimate} />
-      <div className="w-full max-w-2xl">
+      <Link href="/budgets" className="flex min-h-11 w-fit items-center text-sm font-semibold underline transition-colors hover:text-primary">
+        My budgets
+      </Link>
+      <div className="animate-rise">
+        <SnapshotTicket name={data.name} estimate={estimate} />
+      </div>
+      <div className="grid animate-rise gap-4" style={{ animationDelay: "80ms" }}>
+        <SnapshotView estimate={estimate} />
+        <CompositionBar estimate={estimate} />
+      </div>
+      <div className="animate-rise" style={{ animationDelay: "160ms" }}>
         <SharePanel budgetId={id.data} shareUrl={shareUrl} />
       </div>
     </>
@@ -42,10 +54,15 @@ async function Budget({ params }: { params: Params }) {
 
 export default function BudgetPage({ params }: { params: Params }) {
   return (
-    <main className="min-h-screen flex flex-col items-center gap-4 p-5">
-      <Suspense fallback={<p>Loading...</p>}>
-        <Budget params={params} />
-      </Suspense>
-    </main>
+    <PageWash>
+      <div className="mx-auto w-full max-w-md px-5 pt-4 lg:max-w-2xl">
+        <SiteHeader />
+      </div>
+      <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-5 lg:max-w-2xl">
+        <Suspense fallback={<p>Loading...</p>}>
+          <Budget params={params} />
+        </Suspense>
+      </main>
+    </PageWash>
   );
 }

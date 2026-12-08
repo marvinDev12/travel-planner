@@ -67,3 +67,7 @@ The prototype lives only in the working tree and must never be committed.
 - The prototype used client state; production deliberately keeps URL state, so each tier change is a server round trip. This matches today's behavior but may feel slower than the prototype.
 - Showing every level's price needs three extra estimate calls per category on the server. They are pure and cheap, but should be measured in M5.
 - Browser date inputs show the user's browser locale format; the design does not change that.
+
+## Status
+
+M1 to M9 are implemented as stacked pull requests (M1 on top of the MVP stack). Known follow-ups: the flight note still shows raw numbers from the engine; saved snapshots carry no route or dates; a final manual pass on a physical iOS device and with a screen reader has not been done.

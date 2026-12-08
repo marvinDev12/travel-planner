@@ -4,7 +4,7 @@ Shared instructions for every AI coding agent working in this repo. Behavioral g
 
 ## Project
 
-Travel cost estimation and budget planning for Filipino DIY travelers going abroad (MVP: Bali and Thailand). Design: `docs/superpowers/specs/2026-12-06-travel-cost-estimator-design.md`. Milestone plan: `docs/superpowers/plans/2026-12-06-travel-cost-estimator.md`.
+Travel cost estimation and budget planning for Filipino DIY travelers going abroad. Destinations are researched on request and stored in Supabase. Design: `docs/superpowers/specs/2026-12-06-travel-cost-estimator-design.md` and `docs/superpowers/specs/2026-12-08-ai-generated-destinations-design.md`. Milestone plans are in `docs/superpowers/plans/`.
 
 Stack: Next.js 16 (App Router, `cacheComponents: true`), React 19, TypeScript (strict plus extra flags), Tailwind 3, shadcn/ui, Supabase (`@supabase/ssr`), pnpm, Vitest.
 
