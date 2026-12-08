@@ -5,8 +5,14 @@ import type { DestinationData } from "../engine/types";
 const AIRPORTS = ["MNL", "CEB", "CRK", "DVO"] as const;
 const TIERS = ["local", "mid", "popular"] as const;
 const CATEGORIES = ["stay", "food", "transport", "activities"] as const;
-// Entry fees come from our own list, and these ids already name budget lines.
-const RESERVED_FEE = /visa|levy|travel-tax|^(flight|stay|food|transport|activities)$/;
+// The only fees the model may set; we fix their units. Entry fees come from our own list.
+const FEES = new Map([
+  ["airport-transfer", { unit: "per_trip", optional: false }],
+  ["atm-card-fees", { unit: "per_trip", optional: false }],
+  ["travel-insurance", { unit: "per_person", optional: true }],
+  ["esim", { unit: "per_person", optional: true }],
+  ["checked-baggage", { unit: "per_person", optional: true }],
+] as const);
 
 // Plain types only: this schema is also sent to OpenAI, whose strict mode rejects most keywords.
 const sources = z.array(z.string());
@@ -153,24 +159,18 @@ function buildFlights(
 }
 
 function buildFees(answer: Generated, ctx: ValidationContext): DestinationData["fees"] {
-  const used = new Set<string>();
-  return answer.fees.flatMap((fee) => {
-    const id = slugify(fee.id).slice(0, 40);
+  return [...FEES].flatMap(([id, rule]) => {
+    const fee = answer.fees.find((f) => f.id === id);
+    if (!fee) return [];
     const cited = seenOnly(fee.sources, ctx.seenUrls);
-    const usable =
-      id !== "" && !used.has(id) && !RESERVED_FEE.test(id) && cited.length > 0 &&
-      isAmount(fee.amount) && ctx.currencies.has(fee.currency);
-    if (!usable) return [];
-    used.add(id);
-    const { amount, currency, unit, optional } = fee;
+    if (cited.length === 0 || !isAmount(fee.amount) || !ctx.currencies.has(fee.currency)) return [];
     return [
       {
         id,
         label: clip(fee.label, 80),
-        amount,
-        currency,
-        unit,
-        optional,
+        amount: fee.amount,
+        currency: fee.currency,
+        ...rule,
         note: clip(fee.note, 200),
         lastVerified: null,
         sources: cited,

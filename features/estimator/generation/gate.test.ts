@@ -29,7 +29,7 @@ describe.skipIf(!process.env["RUN_GATE"])("generation quality gate", () => {
         : null;
       await mkdir("gate-output", { recursive: true });
       const slug = place.toLowerCase().replaceAll(" ", "-");
-      await writeFile(`gate-output/${slug}.json`, JSON.stringify({ model, seconds, costUsd, ...result }, null, 2));
+      await writeFile(`gate-output/${model}-${slug}.json`, JSON.stringify({ model, seconds, costUsd, ...result }, null, 2));
 
       expect(result).toMatchObject({ ok: true });
     },

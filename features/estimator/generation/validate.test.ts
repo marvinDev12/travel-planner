@@ -60,20 +60,35 @@ describe("validateGenerated", () => {
     const r = validateGenerated(
       changed((a) => {
         a.fees.push({ ...first(a.fees), id: "esim", sources: [] });
-        a.fees.push({ ...first(a.fees), id: "insurance", currency: "XXX" });
+        a.fees.push({ ...first(a.fees), id: "travel-insurance", currency: "XXX" });
       }),
       ctx,
     );
     expect(r.ok && r.data.fees.map((f) => f.id)).toEqual(["airport-transfer"]);
   });
 
-  it("drops entry fees, duplicate ids and ids that collide with budget lines", () => {
-    const ids = ["ph-travel-tax", "visa-on-arrival", "tourist-levy", "airport-transfer", "flight", "stay"];
+  it("keeps only the fees we know, once each", () => {
+    const ids = ["ph-travel-tax", "visa-on-arrival", "tourist-levy", "airport-transfer", "flight", "stay", "tips"];
     const r = validateGenerated(
       changed((a) => a.fees.push(...ids.map((id) => ({ ...first(a.fees), id })))),
       ctx,
     );
     expect(r.ok && r.data.fees.map((f) => f.id)).toEqual(["airport-transfer"]);
+  });
+
+  it.each([
+    ["airport-transfer", "per_trip", false],
+    ["atm-card-fees", "per_trip", false],
+    ["travel-insurance", "per_person", true],
+    ["esim", "per_person", true],
+    ["checked-baggage", "per_person", true],
+  ])("sets the unit of %s itself", (id, unit, optional) => {
+    const wrong = unit === "per_trip" ? "per_person" : "per_trip";
+    const r = validateGenerated(
+      changed((a) => (a.fees = [{ ...first(a.fees), id, unit: wrong, optional: !optional }])),
+      ctx,
+    );
+    expect(r.ok && r.data.fees[0]).toMatchObject({ id, unit, optional });
   });
 
   it("passes a rejection verdict through even when the rest is empty", () => {
