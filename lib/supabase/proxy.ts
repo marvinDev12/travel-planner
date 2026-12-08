@@ -53,6 +53,8 @@ export async function updateSession(request: NextRequest) {
     !request.nextUrl.pathname.startsWith("/login") &&
     !request.nextUrl.pathname.startsWith("/plan") &&
     !request.nextUrl.pathname.startsWith("/s/") &&
+    // The page itself redirects to sign in, so it can send the visitor back afterwards.
+    request.nextUrl.pathname !== "/new" &&
     !request.nextUrl.pathname.startsWith("/auth")
   ) {
     // no user, potentially respond by redirecting the user to the login page

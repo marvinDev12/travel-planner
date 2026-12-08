@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { HowItWorks } from "@/components/how-it-works";
@@ -23,6 +24,11 @@ export default function Home() {
             </p>
             <div id="search" className="mx-auto mt-8 max-w-4xl scroll-mt-4">
               <TripForm />
+              <p className="mt-3 text-center">
+                <Link href="/new" className="inline-flex min-h-11 items-center font-semibold underline">
+                  Can&apos;t find your place?
+                </Link>
+              </p>
             </div>
           </main>
         </div>
