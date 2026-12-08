@@ -69,10 +69,6 @@ export default {
           from: { transform: "translateX(-20vw)" },
           to: { transform: "translateX(120vw)" },
         },
-        fly: {
-          "0%": { transform: "translate(-10vw, 40px) rotate(8deg)" },
-          "100%": { transform: "translate(110vw, -60px) rotate(8deg)" },
-        },
         sun: { to: { transform: "rotate(360deg)" } },
         wave: { to: { transform: "translateX(-50%)" } },
         bob: { "50%": { transform: "translateY(-8px) rotate(-2deg)" } },
@@ -83,7 +79,6 @@ export default {
       },
       animation: {
         drift: "drift 40s linear infinite",
-        fly: "fly 18s linear infinite",
         sun: "sun 40s linear infinite",
         wave: "wave 14s linear infinite",
         bob: "bob 3s ease-in-out infinite",
