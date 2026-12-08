@@ -59,7 +59,7 @@ Scale (mobile / desktop): page heading 36 / 60 px, total 48 px, section heading 
 
 ## Motion
 
-Tailwind utilities (in `tailwind.config.ts`): `animate-drift` (clouds, 40 s), `animate-fly` (plane, 18 s), `animate-sun` (sun rotation, 40 s), `animate-wave` (waves, 14 s), `animate-bob` (3 s), `animate-rise` (one-shot entrance fade, 0.5 s). The 150 ms chevron rotation stays. Motion is decorative only and must be disabled under `prefers-reduced-motion`.
+Tailwind utilities (in `tailwind.config.ts`): `animate-drift` (clouds, 40 s), `animate-fly` (auth plane, 18 s), `animate-sun` (sun rotation, 40 s), `animate-wave` (waves, 14 s), `animate-bob` (3 s), `animate-rise` (one-shot entrance fade, 0.5 s). The 150 ms chevron rotation stays. Motion is decorative only and must be disabled under `prefers-reduced-motion`.
 
 ## Spacing, shape and layout
 
@@ -127,8 +127,8 @@ Tailwind utilities (in `tailwind.config.ts`): `animate-drift` (clouds, 40 s), `a
 Spec: `docs/superpowers/specs/2026-12-06-playful-ui-redesign-design.md`. Seven stacked tasks: tokens and motion utilities, primitives (Select, Popover, FloatingField, cta Button), home (search bar, hero scene, destination cards), auth split screens, plan screen, budgets/saved/shared screens, final sweep.
 
 **What was built**
-- Home: sky-to-cream hero with sun, clouds, plane and waves, a pill search bar (where, flying from, when, who) and destination cards with scene art. Estimate shows a full-screen calculating screen (bobbing plane, changing messages) for at least 2.5 s.
-- Scene art: the plane and sun are Microsoft Fluent Emoji 3D PNGs (MIT, `components/scenes/fluent-emoji-LICENSE`); clouds and waves are inline SVG.
+- Home: sky-to-cream hero with sun, clouds, plane and waves, a pill search bar (where, flying from, when, who) and destination cards with scene art. Estimate shows a full-screen calculating screen (bobbing plane, changing messages) for at least 6 s.
+- Scene art: the plane and sun are Microsoft Fluent Emoji 3D PNGs (MIT, `components/scenes/fluent-emoji-LICENSE`); on the landing page the plane is the animated Fluent Emoji (microsoft/fluentui-emoji-animated, MIT, resized to a 128px WebP) flying a dashed S route with one loop and direction arrows (SVG `animateMotion`, 18 s), with the still PNG under reduced motion; clouds and waves are inline SVG.
 - Auth: split screen with a sunset scene (title lifted over the scene strip on mobile) and floating-label fields.
 - Plan, budgets, saved and shared screens: shared page wash, entrance animation (`animate-rise`), restyled ticket, lines and bottom bar.
 - Scene art (hero, auth, destination cards, ticket) uses fixed hex colors on purpose. It is decorative, carries no text, and is not themed.
