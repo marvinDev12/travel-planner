@@ -1,11 +1,14 @@
 import { ChevronDown } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
+
 import type { Category, DestinationData, Estimate, Line, Rates, Tier, TripInput } from "../engine/types";
-import { formatPeso } from "../format";
+import { formatBasis, formatPeso } from "../format";
 import { planHref } from "../params";
 import { tierAmounts } from "../tier-amounts";
 import { FeesGroup, FlightRow } from "./fixed-lines";
 import { OverrideForm } from "./override-form";
+import { PriceDetails } from "./price-details";
 import { SourceLinks } from "./source-links";
 import { TierPicker } from "./tier-picker";
 
@@ -40,7 +43,7 @@ function TierRow({ line, category, input, data, rates, open }: {
   const hrefFor = (next: Tier) =>
     `${planHref({ ...input, tiers: { ...input.tiers, [category]: next } })}&open=${category}`;
   const hrefs = { local: hrefFor("local"), mid: hrefFor("mid"), popular: hrefFor("popular") };
-  const note = data.prices.find((p) => p.category === category && p.tier === tier)?.note;
+  const price = data.prices.find((p) => p.category === category && p.tier === tier);
 
   return (
     <li>
@@ -59,19 +62,22 @@ function TierRow({ line, category, input, data, rates, open }: {
             className="size-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"
           />
         </summary>
-        <div className="grid gap-3 px-4 pb-4">
+        <div className="grid gap-3 px-4 pb-4 pt-2">
           <TierPicker
             label={line.label}
             current={tier}
             hrefs={hrefs}
             amounts={tierAmounts(input, data, rates, category)}
           />
-          <p className="text-sm leading-relaxed">{note}</p>
+          <OverrideForm input={input} line={line} openId={category} />
+          <PriceDetails
+            basis={line.overridden || !price ? undefined : formatBasis(price.amount, data.currency, price.unit)}
+            note={price?.note}
+          />
           {line.unverified && !line.overridden ? (
-            <p className="text-sm text-muted-foreground">Price not checked yet.</p>
+            <Badge className="w-fit border-transparent bg-notice text-notice-foreground shadow-none hover:bg-notice">Price not checked yet</Badge>
           ) : null}
           {line.overridden ? null : <SourceLinks urls={line.sources} />}
-          <OverrideForm input={input} line={line} openId={category} />
         </div>
       </details>
     </li>
@@ -104,7 +110,7 @@ export function BudgetLines({ input, estimate, data, rates, openId }: BudgetLine
             />
           ) : null,
         )}
-        {flight ? <FlightRow line={flight} input={input} /> : null}
+        {flight ? <FlightRow line={flight} input={input} data={data} /> : null}
         <FeesGroup lines={fees} input={input} data={data} open={openId === "fees"} />
       </ul>
     </div>

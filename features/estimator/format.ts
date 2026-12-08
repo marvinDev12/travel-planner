@@ -31,3 +31,14 @@ export const formatSavedDate = (timestamp: string) =>
     year: "numeric",
     timeZone: "Asia/Manila",
   });
+
+const UNITS = {
+  per_room_night: "per room per night",
+  per_person_day: "per person per day",
+  per_person: "per person",
+  per_trip: "per trip",
+} as const;
+
+/** The unit price an amount was built from, e.g. "IDR 150,000 per person". */
+export const formatBasis = (amount: number, currency: string, unit: keyof typeof UNITS) =>
+  `${new Intl.NumberFormat("en-PH", { style: "currency", currency, currencyDisplay: "code", maximumFractionDigits: 0 }).format(amount)} ${UNITS[unit]}`;
