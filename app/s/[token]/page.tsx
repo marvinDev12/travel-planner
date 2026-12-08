@@ -3,9 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { PageWash } from "@/components/page-wash";
+import { SiteHeader } from "@/components/site-header";
 import { buttonVariants } from "@/components/ui/button";
 import { CompositionBar } from "@/features/estimator/components/composition-bar";
 import { SnapshotTicket, SnapshotView } from "@/features/estimator/components/snapshot-view";
+import { formatSavedDate } from "@/features/estimator/format";
 import { parseSnapshot } from "@/features/estimator/snapshot";
 import { createClient } from "@/lib/supabase/server";
 
@@ -24,15 +27,23 @@ async function SharedBudget({ params }: { params: Params }) {
 
   return (
     <>
-      <SnapshotTicket
-        name={shared.name}
-        estimate={estimate}
-        caption={`Saved ${new Date(shared.created_at).toLocaleDateString("en-PH")}.`}
-      />
-      <p className="text-sm text-muted-foreground">Prices are estimates.</p>
-      <SnapshotView estimate={estimate} />
-      <CompositionBar estimate={estimate} />
-      <Link href="/" className={buttonVariants({ variant: "cta" }) + " font-bold"}>
+      <div className="animate-rise">
+        <SnapshotTicket
+          name={shared.name}
+          estimate={estimate}
+          caption={`Saved ${formatSavedDate(shared.created_at)}.`}
+        />
+      </div>
+      <div className="grid animate-rise gap-4" style={{ animationDelay: "80ms" }}>
+        <p className="text-sm text-muted-foreground">Prices are estimates.</p>
+        <SnapshotView estimate={estimate} />
+        <CompositionBar estimate={estimate} />
+      </div>
+      <Link
+        href="/"
+        className={buttonVariants({ variant: "cta" }) + " w-fit animate-rise font-bold"}
+        style={{ animationDelay: "160ms" }}
+      >
         Plan your own trip budget
       </Link>
     </>
@@ -41,10 +52,15 @@ async function SharedBudget({ params }: { params: Params }) {
 
 export default function SharedBudgetPage({ params }: { params: Params }) {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col gap-4 p-5 lg:max-w-2xl">
-      <Suspense fallback={<p>Loading...</p>}>
-        <SharedBudget params={params} />
-      </Suspense>
-    </main>
+    <PageWash>
+      <div className="mx-auto w-full max-w-md px-5 pt-4 lg:max-w-2xl">
+        <SiteHeader />
+      </div>
+      <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-5 lg:max-w-2xl">
+        <Suspense fallback={<p>Loading...</p>}>
+          <SharedBudget params={params} />
+        </Suspense>
+      </main>
+    </PageWash>
   );
 }

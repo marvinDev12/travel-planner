@@ -1,7 +1,6 @@
 import { z } from "zod";
 
-import { destinations } from "./data";
-import type { TripInput } from "./engine/types";
+import type { DestinationData, TripInput } from "./engine/types";
 
 const AIRPORTS = ["MNL", "CEB", "CRK", "DVO"] as const;
 const TIERS = ["local", "mid", "popular"] as const;
@@ -9,9 +8,11 @@ const CATEGORIES = ["stay", "food", "transport", "activities"] as const;
 const tier = z.enum(TIERS).catch("mid");
 const MAX_TRAVELERS = 20;
 
+export const destinationSlug = z.string().regex(/^[a-z0-9-]{2,60}$/);
+
 const schema = z
   .object({
-    dest: z.string().refine((id) => id in destinations),
+    dest: destinationSlug,
     from: z.enum(AIRPORTS),
     start: z.iso.date(),
     end: z.iso.date(),
@@ -39,17 +40,23 @@ function parseOverrides(params: Record<string, string | undefined>): Record<stri
   return overrides;
 }
 
-/** Parses the /plan query string. Returns null for anything missing or invalid. */
-export function parseTripParams(params: RawParams): TripInput | null {
-  const first = Object.fromEntries(
+const firstValues = (params: RawParams) =>
+  Object.fromEntries(
     Object.entries(params).map(([key, value]) => [key, Array.isArray(value) ? value[0] : value]),
   );
+
+/** The destination a query string asks for, so its data can be loaded before parsing the rest. */
+export function destinationId(params: RawParams): string | null {
+  return destinationSlug.safeParse(firstValues(params)["dest"]).data ?? null;
+}
+
+/** Parses the /plan query string. Returns null for anything missing or invalid. */
+export function parseTripParams(params: RawParams, data: DestinationData): TripInput | null {
+  const first = firstValues(params);
   const parsed = schema.safeParse(first);
-  if (!parsed.success) return null;
+  if (!parsed.success || parsed.data.dest !== data.id) return null;
   const { dest, from, start, end, n, opt, ...tiers } = parsed.data;
-  const optionalIds = new Set(
-    destinations[dest]?.fees.filter((fee) => fee.optional).map((fee) => fee.id),
-  );
+  const optionalIds = new Set(data.fees.filter((fee) => fee.optional).map((fee) => fee.id));
   const overrides = parseOverrides(first);
   const switchedOff = (opt ?? "").split(",").filter((id) => optionalIds.has(id));
   return {

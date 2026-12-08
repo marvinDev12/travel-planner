@@ -37,13 +37,47 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"destination_requests": {
+                  Row: {
+                    "created_at": string,"finished_at": string | null,"id": string,"slug": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"finished_at"?: string | null,"id"?: string,"slug": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"finished_at"?: string | null,"id"?: string,"slug"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"destinations": {
+                  Row: {
+                    "country_code": string,"data": NonNullable<Json>,"generated_at": string,"id": string,"name": string,"requested_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "country_code": string,"data": NonNullable<Json>,"generated_at"?: string,"id": string,"name": string,"requested_by"?: string | null
+                  }
+                  Update: {
+                    "country_code"?: string,"data"?: NonNullable<Json>,"generated_at"?: string,"id"?: string,"name"?: string,"requested_by"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            "get_shared_budget":
+            "claim_destination_request":
+{ Args: { "p_slug": string }; Returns: string
+                           },
+"finish_destination_request":
+{ Args: { "p_slug": string }; Returns: undefined
+                           },
+"get_shared_budget":
 { Args: { "token": string }; Returns: {
               "created_at": string,"name": string,"snapshot": Json
             }[]

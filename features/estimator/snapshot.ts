@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { Estimate } from "./engine/types";
+import { sourceUrl } from "./source-url";
 
 const lineSchema = z.object({
   id: z.string(),
@@ -11,6 +12,7 @@ const lineSchema = z.object({
   note: z.string(),
   unverified: z.boolean(),
   overridden: z.boolean(),
+  sources: z.array(sourceUrl).optional(),
 });
 
 const estimateSchema = z.object({

@@ -1,11 +1,15 @@
 import { ChevronDown } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
+
 import type { Category, DestinationData, Estimate, Line, Rates, Tier, TripInput } from "../engine/types";
-import { formatPeso } from "../format";
+import { formatBasis, formatPeso } from "../format";
 import { planHref } from "../params";
 import { tierAmounts } from "../tier-amounts";
 import { FeesGroup, FlightRow } from "./fixed-lines";
 import { OverrideForm } from "./override-form";
+import { PriceDetails } from "./price-details";
+import { SourceLinks } from "./source-links";
 import { TierPicker } from "./tier-picker";
 
 interface BudgetLinesProps {
@@ -38,12 +42,13 @@ function TierRow({ line, category, input, data, rates, open }: {
   // Each link carries `open` so the row stays open after the server round trip.
   const hrefFor = (next: Tier) =>
     `${planHref({ ...input, tiers: { ...input.tiers, [category]: next } })}&open=${category}`;
-  const note = data.prices.find((p) => p.category === category && p.tier === tier)?.note;
+  const hrefs = { local: hrefFor("local"), mid: hrefFor("mid"), popular: hrefFor("popular") };
+  const price = data.prices.find((p) => p.category === category && p.tier === tier);
 
   return (
     <li>
       <details name="lines" open={open} className="group">
-        <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+        <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring transition-colors hover:bg-accent/60 active:bg-accent">
           <span aria-hidden className={`size-3 shrink-0 rounded-full ${DOT[category]}`} />
           <span className="flex-1">
             <span className="block font-semibold">{line.label}</span>
@@ -57,18 +62,22 @@ function TierRow({ line, category, input, data, rates, open }: {
             className="size-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"
           />
         </summary>
-        <div className="grid gap-3 px-4 pb-4">
+        <div className="grid gap-3 px-4 pb-4 pt-2">
           <TierPicker
             label={line.label}
             current={tier}
-            hrefFor={hrefFor}
+            hrefs={hrefs}
             amounts={tierAmounts(input, data, rates, category)}
           />
-          <p className="text-sm leading-relaxed">{note}</p>
-          {line.unverified && !line.overridden ? (
-            <p className="text-sm text-muted-foreground">Price not checked yet.</p>
-          ) : null}
           <OverrideForm input={input} line={line} openId={category} />
+          <PriceDetails
+            basis={line.overridden || !price ? undefined : formatBasis(price.amount, data.currency, price.unit)}
+            note={price?.note}
+          />
+          {line.unverified && !line.overridden ? (
+            <Badge className="w-fit border-transparent bg-notice text-notice-foreground shadow-none hover:bg-notice">Price not checked yet</Badge>
+          ) : null}
+          {line.overridden ? null : <SourceLinks urls={line.sources} />}
         </div>
       </details>
     </li>
@@ -87,7 +96,7 @@ export function BudgetLines({ input, estimate, data, rates, openId }: BudgetLine
           Some prices are not checked yet. Confirm before booking.
         </p>
       ) : null}
-      <ul className="divide-y overflow-hidden rounded-3xl border bg-card">
+      <ul className="divide-y overflow-hidden rounded-3xl border bg-card shadow-sm">
         {estimate.lines.map((line) =>
           line.tier && line.kind !== "flight" && line.kind !== "fee" ? (
             <TierRow
@@ -101,7 +110,7 @@ export function BudgetLines({ input, estimate, data, rates, openId }: BudgetLine
             />
           ) : null,
         )}
-        {flight ? <FlightRow line={flight} input={input} /> : null}
+        {flight ? <FlightRow line={flight} input={input} data={data} /> : null}
         <FeesGroup lines={fees} input={input} data={data} open={openId === "fees"} />
       </ul>
     </div>
