@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { PageWash } from "@/components/page-wash";
@@ -24,7 +23,17 @@ async function Plan({ searchParams }: { searchParams: SearchParams }) {
   const id = destinationId(params);
   const data = id ? await getDestination(id) : null;
   const input = data && parseTripParams(params, data);
-  if (!input || !data) redirect("/");
+  // Not redirect("/"): the loading screen would never close, and the kept-alive route would redirect again.
+  if (!input || !data) {
+    return (
+      <>
+        <PlanReady />
+        <p role="alert">
+          This trip could not be loaded. <Link href="/" className="font-semibold underline">Back to search</Link>
+        </p>
+      </>
+    );
+  }
 
   const rates = await getRates();
   if (!hasRatesFor(data, rates)) {
