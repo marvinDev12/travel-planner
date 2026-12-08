@@ -6,7 +6,7 @@
 
 **Architecture:** A pure estimate function takes trip inputs, a destination's price data (typed files in the repo) and exchange rates, and returns line items plus total, cheapest and priciest. Trip state lives in the URL query string. Supabase stores only saved budgets (inputs plus a frozen snapshot) and share tokens.
 
-**Tech Stack:** Next.js 15 App Router, React 19, Tailwind 3, shadcn/ui, Supabase (@supabase/ssr), pnpm, Vitest (added in M1).
+**Tech Stack:** Next.js 15 App Router, React 19, Tailwind 3, shadcn/ui, Supabase (@supabase/ssr), pnpm, Vitest (added in S3).
 
 **Spec:** docs/superpowers/specs/2026-12-06-travel-cost-estimator-design.md
 
@@ -24,7 +24,7 @@
 - Stay is per room per night, two travelers per room, rounded up. Food, transport, activities are per person per day. Nights = end date minus start date. Days = nights + 1.
 - Money output is integer PHP centavos. Price data is authored in whole units of its own currency (IDR, THB, or PHP for flights and Philippine fees).
 - "Cheapest" = every tiered category at `local`. "Priciest" = every tiered category at `popular`. Flights and automatic fees are identical in both. Optional fees (insurance, eSIM, baggage) are on by default and toggleable.
-- Every price record carries `lastVerified: string | null`. `null` shows an "unverified" label in the UI.
+- Every price record carries `lastVerified`: an ISO date string (`YYYY-MM-DD`) or `null`. `null` shows an "unverified" label in the UI.
 - No login to estimate. Login only to save and share. A shared link is a frozen snapshot and can be turned off.
 - Minimal dependencies. No admin UI, no live price APIs, no itinerary or group features.
 - Files are kebab-case. Import with the `@/` alias.
@@ -40,7 +40,13 @@
 
 ---
 
-## M0: Baseline (no PR)
+## Standards track (done before M1; see AGENTS.md)
+
+S1 lint baseline, S2 pinned dependencies and strict TS flags, S3 Vitest and CI, S4 AGENTS.md and engineering docs are separate PRs. S5 (import boundaries via ESLint, complexity warnings, Knip) runs after M2. S6 (Supabase init, migrations folder, generated types, pgTAP) runs immediately before M6.
+
+---
+
+## M0: Baseline (done)
 
 The repo has no commits yet and `.superpowers/` (mockup scratch folder) is not ignored.
 
@@ -56,46 +62,46 @@ The repo has no commits yet and `.superpowers/` (mockup scratch folder) is not i
 **Objective:** a tested, pure function that turns a trip into a Bali budget.
 
 **Files:**
-- Create: `vitest.config.ts`, `lib/estimate/types.ts`, `lib/estimate/estimate.ts`, `lib/estimate/estimate.test.ts`, `lib/destinations/bali.ts`, `lib/destinations/index.ts`, `lib/destinations/destinations.test.ts`
-- Modify: `package.json` (add `vitest` dev dependency and `"test": "vitest run"`), `tsconfig.json` only if the `@/` alias does not resolve in Vitest (configure the alias in `vitest.config.ts` instead).
+- Create: `features/estimator/engine/types.ts`, `features/estimator/engine/estimate.ts`, `features/estimator/engine/estimate.test.ts`, `features/estimator/data/bali.ts`, `features/estimator/data/index.ts`, `features/estimator/data/destinations.test.ts`
+- Modify: `package.json` (remove `--passWithNoTests` from the `test` script now that tests exist).
 
 **Interfaces (Produces):**
 ```ts
-// lib/estimate/types.ts
+// features/estimator/engine/types.ts
 type Tier = "local" | "mid" | "popular";
 type Category = "stay" | "food" | "transport" | "activities";
 type Airport = "MNL" | "CEB" | "CRK" | "DVO";
 type Currency = "IDR" | "THB" | "PHP";
 type Rates = Record<Currency, number>; // PHP per 1 unit; PHP is 1
 
-interface PriceRecord { category: Category; tier: Tier; amount: number; unit: "per_room_night" | "per_person_day"; note: string; lastVerified: string | null }
-interface FeeRecord { id: string; label: string; amount: number; currency: Currency; unit: "per_person" | "per_trip"; optional: boolean; note: string; lastVerified: string | null }
-interface FlightRecord { from: Airport; month: number; low: number; high: number; lastVerified: string | null } // PHP pesos per person, round trip
+interface PriceRecord { category: Category; tier: Tier; amount: number; unit: "per_room_night" | "per_person_day"; note: string; lastVerified: string | null /* ISO date YYYY-MM-DD, or null */ }
+interface FeeRecord { id: string; label: string; amount: number; currency: Currency; unit: "per_person" | "per_trip"; optional: boolean; note: string; lastVerified: string | null /* ISO date YYYY-MM-DD, or null */ }
+interface FlightRecord { from: Airport; month: number; low: number; high: number; lastVerified: string | null /* ISO date YYYY-MM-DD, or null */ } // PHP pesos per person, round trip
 interface DestinationData { id: string; name: string; currency: Currency; prices: PriceRecord[]; fees: FeeRecord[]; flights: FlightRecord[] }
 
 interface TripInput { destination: string; from: Airport; startDate: string; endDate: string; travelers: number; tiers: Record<Category, Tier>; optionalFees: Record<string, boolean> } // dates are YYYY-MM-DD
 interface Line { id: string; label: string; kind: Category | "flight" | "fee"; tier?: Tier; amount: number; note: string; unverified: boolean }
 interface Estimate { lines: Line[]; total: number; cheapest: number; priciest: number; nights: number; days: number }
 
-// lib/estimate/estimate.ts
+// features/estimator/engine/estimate.ts
 function estimate(input: TripInput, data: DestinationData, rates: Rates): Estimate
 
-// lib/destinations/index.ts
+// features/estimator/data/index.ts
 const destinations: Record<string, DestinationData>; // "bali" only in M1
 ```
 Flight line amount is the midpoint of `low` and `high`, times travelers.
 
-- [ ] **Step 1: Install Vitest and add the `test` script.** Run `pnpm add -D vitest`. Verify: `pnpm test` runs and reports no tests.
+- [ ] **Step 1: Remove `--passWithNoTests` from the `test` script** (Vitest and CI were added in S3). Verify `pnpm test` now fails with "no test files".
 - [ ] **Step 2: Write failing tests in `estimate.test.ts`** using a small inline fixture `DestinationData` (not the Bali file): `rooms are ceil(travelers/2)` (travelers 1, 2, 3 give 1, 1, 2 rooms of stay cost); `food scales per person per day`; `nights and days come from dates` (2026-03-01 to 2026-03-07 gives 6 and 7); `cheapest uses local and priciest uses popular for every tier category`; `optional fees off lowers total`; `null lastVerified sets unverified`; `amounts are integer centavos` (rate 0.0035 PHP per IDR); `end date not after start date throws`.
 - [ ] **Step 3: Run `pnpm test`.** Expected: FAIL, `estimate` not defined.
 - [ ] **Step 4: Implement `types.ts` and `estimate()`** to make the tests pass. Round each line to integer centavos with `Math.round`.
-- [ ] **Step 5: Write failing data tests in `destinations.test.ts`**, parameterized over `Object.values(destinations)`: `has all 3 tiers for every category`; `has a flight record for every airport and month 1-12`; `flight low <= high`; `every amount is a positive integer`.
+- [ ] **Step 5: Write failing data tests in `destinations.test.ts`**, parameterized over `Object.values(destinations)`: `has all 3 tiers for every category`; `has a flight record for every airport and month 1-12`; `flight low <= high`; `every amount is a positive integer`; `lastVerified is an ISO date or null`.
 - [ ] **Step 6: Create `bali.ts`** with AI-drafted, `lastVerified: null` data. Fees to include (founder verifies amounts later; each `note` says where to check): Philippine travel tax (PHP, per person), Bali tourist levy (IDR, per person), visa on arrival (IDR, per person), exchange and ATM fees (per trip), airport transfers, plus optional insurance, eSIM, baggage. Register it in `index.ts`.
 - [ ] **Step 7: Run `pnpm test`, `pnpm lint`, `pnpm build`.** Expected: all pass.
 - [ ] **Step 8: Commit, push, open PR "M1: estimate engine and Bali data". Stop.**
 
 **Acceptance:** tests pass; `estimate()` on a 2-traveler, 6-night Bali trip returns sensible lines (ask founder to eyeball amounts in the PR description table); no UI change.
-**Manual test:** `pnpm test`; read `lib/destinations/bali.ts` and flag any price that looks wrong.
+**Manual test:** `pnpm test`; read `features/estimator/data/bali.ts` and flag any price that looks wrong.
 
 ---
 
@@ -104,19 +110,19 @@ Flight line amount is the midpoint of `low` and `high`, times travelers.
 **Objective:** a visitor fills one form and sees an itemized Bali budget at default tiers.
 
 **Files:**
-- Create: `lib/estimate/params.ts`, `lib/estimate/params.test.ts`, `components/trip-form.tsx`, `components/budget-lines.tsx`, `app/plan/page.tsx`
+- Create: `features/estimator/engine/params.ts`, `features/estimator/engine/params.test.ts`, `features/estimator/components/trip-form.tsx`, `features/estimator/components/budget-lines.tsx`, `app/plan/page.tsx`
 - Modify: `app/page.tsx` (replace tutorial and hero content with the form; keep nav, `AuthButton`, `ThemeSwitcher`), `lib/supabase/proxy.ts` (allow `/plan` without login)
 
 **Interfaces:**
 - Consumes: `estimate`, `destinations`, types from M1.
-- Produces: `parseTripParams(params: Record<string, string | string[] | undefined>): TripInput | null` and `toTripParams(input: TripInput): URLSearchParams` in `lib/estimate/params.ts`. Query keys: `dest`, `from`, `start`, `end`, `n`. Tiers default to `mid`, optional fees default on. Returns `null` for unknown destination or airport, invalid dates, end not after start, or `n` outside 1-20.
-- Placeholder rates live in `lib/estimate/rates.ts` as `placeholderRates: Rates` (use rough current values, comment that M8 replaces them).
+- Produces: `parseTripParams(params: Record<string, string | string[] | undefined>): TripInput | null` and `toTripParams(input: TripInput): URLSearchParams` in `features/estimator/engine/params.ts`. Query keys: `dest`, `from`, `start`, `end`, `n`. Tiers default to `mid`, optional fees default on. Returns `null` for unknown destination or airport, invalid dates, end not after start, or `n` outside 1-20.
+- Placeholder rates live in `features/estimator/engine/rates.ts` as `placeholderRates: Rates` (use rough current values, comment that M8 replaces them).
 
 - [ ] **Step 1: Write failing tests in `params.test.ts`:** `parses a valid query`; `returns null for unknown destination`; `returns null when end is not after start`; `returns null for n=0 and n=21`; `round-trips through toTripParams`.
 - [ ] **Step 2: Run `pnpm test`, see FAIL. Implement `params.ts` and `rates.ts`. Run, see PASS.**
 - [ ] **Step 3: Build `trip-form.tsx`** as a plain `<form method="get" action="/plan">` (no client state), with destination options generated from `destinations`, airport select, date inputs (`min` on end), travelers number input, using existing `components/ui` Button, Input, Label. Render it in `app/page.tsx`.
 - [ ] **Step 4: Build `app/plan/page.tsx`** (server component): parse `searchParams` with `parseTripParams`; `redirect("/")` on `null`; otherwise run `estimate` and render `budget-lines.tsx` (label, note, amount in ₱ with thousands separators, an "unverified" badge using `components/ui/badge`, and the total).
-- [ ] **Step 5: In `lib/supabase/proxy.ts`**, add `!request.nextUrl.pathname.startsWith("/plan")` to the redirect condition.
+- [ ] **Step 5: Wrap the `/plan` content that reads `searchParams` in `<Suspense>`** (the repo sets `cacheComponents: true`; request data outside Suspense fails the build). **In `lib/supabase/proxy.ts`**, add `!request.nextUrl.pathname.startsWith("/plan")` to the redirect condition.
 - [ ] **Step 6: Verify:** `pnpm test`, `pnpm lint`, `pnpm build`, then manual test below.
 - [ ] **Step 7: Commit, push, open PR "M2: trip form and Bali estimate". Stop.**
 
@@ -130,8 +136,8 @@ Flight line amount is the midpoint of `low` and `high`, times travelers.
 **Objective:** users choose a tier per category and see the price range (layout "B" from the design).
 
 **Files:**
-- Create: `components/tier-picker.tsx`
-- Modify: `lib/estimate/params.ts` (+ tests), `app/plan/page.tsx`, `components/budget-lines.tsx`
+- Create: `features/estimator/components/tier-picker.tsx`
+- Modify: `features/estimator/engine/params.ts` (+ tests), `app/plan/page.tsx`, `features/estimator/components/budget-lines.tsx`
 
 **Interfaces:**
 - Produces: query keys `stay`, `food`, `transport`, `activities` (value `local|mid|popular`) and `opt` (comma-separated ids of optional fees switched **off**). `parseTripParams` and `toTripParams` handle them; invalid tier values fall back to `mid`.
@@ -152,7 +158,7 @@ Flight line amount is the midpoint of `low` and `high`, times travelers.
 
 **Objective:** Thailand is selectable and estimates correctly, with no code changes beyond data.
 
-**Files:** Create `lib/destinations/thailand.ts`. Modify `lib/destinations/index.ts`.
+**Files:** Create `features/estimator/data/thailand.ts`. Modify `features/estimator/data/index.ts`.
 
 - [ ] **Step 1:** Add `thailand.ts` (currency THB, `lastVerified: null`) with the same fee list as Bali adapted to Thailand (visa or entry rules for Philippine passport holders to be verified, tourist fee if any, travel tax, exchange fees, transfers, optional insurance, eSIM, baggage).
 - [ ] **Step 2:** Register it in `index.ts`. The existing data tests from M1 must pass for it with no test changes (this is the check that all airports and months are covered).
@@ -167,7 +173,7 @@ Flight line amount is the midpoint of `low` and `high`, times travelers.
 
 **Objective:** users replace an estimate with a real amount, shown as overridden.
 
-**Files:** Modify `lib/estimate/types.ts`, `estimate.ts`, `estimate.test.ts`, `params.ts` (+ tests), `components/budget-lines.tsx`. Create `components/override-form.tsx`.
+**Files:** Modify `features/estimator/engine/types.ts`, `estimate.ts`, `estimate.test.ts`, `params.ts` (+ tests), `features/estimator/components/budget-lines.tsx`. Create `features/estimator/components/override-form.tsx`.
 
 **Interfaces:** `TripInput.overrides?: Record<string, number>` (line id to PHP pesos, whole number). `Line.overridden: boolean`. Overridden lines count in the total. Cheapest and priciest keep the overridden amount in both. Query key `ov` as `id:amount` pairs separated by commas; invalid pairs are ignored.
 
@@ -185,7 +191,7 @@ Flight line amount is the midpoint of `low` and `high`, times travelers.
 **Objective:** a logged-in user saves a budget and reopens it later.
 
 **Files:**
-- Create: `supabase/migrations/<timestamp>_budgets.sql`, `app/plan/actions.ts`, `app/budgets/page.tsx`, `app/budgets/[id]/page.tsx`, `components/save-budget-button.tsx`
+- Create: `supabase/migrations/<timestamp>_budgets.sql`, `app/plan/actions.ts`, `app/budgets/page.tsx`, `app/budgets/[id]/page.tsx`, `features/estimator/components/save-budget-button.tsx`
 - Modify: `app/plan/page.tsx`
 
 **Interfaces:** table `budgets(id uuid pk default gen_random_uuid(), user_id uuid not null references auth.users on delete cascade, name text not null, input jsonb not null, snapshot jsonb not null, share_token text unique null, created_at timestamptz default now())`. Row level security on; policies allow select, insert, update, delete only where `user_id = auth.uid()`. Server action `saveBudget(formData: FormData): Promise<void>` recomputes the estimate from the query string (never trusts client-sent totals), stores `input` and `snapshot` (the `Estimate` result), and redirects to `/budgets/<id>`. Unauthenticated callers are redirected to `/auth/login` with the original `/plan` URL preserved so the estimate survives sign-in.
@@ -221,7 +227,7 @@ Flight line amount is the midpoint of `low` and `high`, times travelers.
 
 **Objective:** replace placeholder rates with a daily-cached rate.
 
-**Files:** Create `lib/estimate/rates-live.ts` with `getRates(): Promise<Rates>`. Modify `app/plan/page.tsx` and the budget detail page to use it. Keep `placeholderRates` as the fallback.
+**Files:** Create `features/estimator/engine/rates-live.ts` with `getRates(): Promise<Rates>`. Modify `app/plan/page.tsx` and the budget detail page to use it. Keep `placeholderRates` as the fallback.
 
 - [ ] **Step 1: Failing test** (mock `fetch`): `returns live rates when the fetch succeeds`; `returns placeholderRates when fetch rejects`; `returns placeholderRates when the response is malformed`.
 - [ ] **Step 2:** Implement using a free, keyless source chosen by the implementer (state the choice and its terms in the PR), `fetch` with `next: { revalidate: 86400 }`, a short timeout, and the fallback.
