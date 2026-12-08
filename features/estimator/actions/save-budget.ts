@@ -6,9 +6,9 @@ import { z } from "zod";
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
-import { destinations } from "../data";
+import { getDestination } from "../destinations-repo";
 import { estimate } from "../engine/estimate";
-import { parseTripParams, planHref } from "../params";
+import { destinationId, parseTripParams, planHref } from "../params";
 import { getRates } from "../rates-live";
 
 const nameSchema = z.string().trim().min(1).max(100);
@@ -22,8 +22,9 @@ export async function saveBudget(formData: FormData): Promise<void> {
   const fields = Object.fromEntries(
     [...formData].filter((entry): entry is [string, string] => typeof entry[1] === "string"),
   );
-  const input = parseTripParams(fields);
-  const data = input && destinations[input.destination];
+  const id = destinationId(fields);
+  const data = id ? await getDestination(id) : null;
+  const input = data && parseTripParams(fields, data);
   if (!input || !data) redirect("/");
 
   const supabase = await createClient();

@@ -1,11 +1,11 @@
 import Link from "next/link";
 
-import { destinations } from "../data";
+import { listDestinations } from "../destinations-repo";
 
 // Short card copy lives here, not in the price data contract.
 const CARD: Record<string, { blurb: string; bg: string; land: string }> = {
   bali: { blurb: "Temples, rice terraces, surf", bg: "#d7f3ea", land: "#2FA38F" },
-  thailand: { blurb: "Street food, islands, nightlife", bg: "#ffe9c7", land: "#0E4F5C" },
+  bangkok: { blurb: "Street food, temples, nightlife", bg: "#ffe9c7", land: "#0E4F5C" },
 };
 const FALLBACK = { blurb: "", bg: "#e9f3f2", land: "#0E4F5C" };
 
@@ -26,14 +26,16 @@ function Art({ bg, land }: { bg: string; land: string }) {
   );
 }
 
-export function DestinationCards() {
+export async function DestinationCards() {
+  const destinations = await listDestinations();
+  if (destinations.length === 0) return null;
   return (
     <section aria-labelledby="dest-heading">
       <h2 id="dest-heading" className="font-display text-3xl font-bold">
         Where are you dreaming of?
       </h2>
       <ul className="mt-4 grid gap-4 md:grid-cols-2">
-        {Object.values(destinations).map((d) => {
+        {destinations.map((d) => {
           const card = CARD[d.id] ?? FALLBACK;
           return (
             <li key={d.id}>

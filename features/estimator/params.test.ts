@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { parseTripParams, toTripParams } from "./params";
+import { destinationId, parseTripParams as parse, toTripParams } from "./params";
+import { baliFixture } from "./test-fixtures";
+
+const parseTripParams = (params: Parameters<typeof parse>[0]) => parse(params, baliFixture);
 
 const valid = { dest: "bali", from: "MNL", start: "2026-03-01", end: "2026-03-07", n: "2" };
 
@@ -16,7 +19,7 @@ describe("parseTripParams", () => {
   });
 
   it.each([
-    ["unknown destination", { dest: "mars" }],
+    ["a destination other than the loaded one", { dest: "mars" }],
     ["unknown airport", { from: "XXX" }],
     ["end not after start", { end: "2026-03-01" }],
     ["impossible date", { start: "2026-02-31" }],
@@ -73,5 +76,14 @@ describe("parseTripParams", () => {
     expect(input).not.toBeNull();
     const query = Object.fromEntries(toTripParams(input!));
     expect(parseTripParams(query)).toEqual(input);
+  });
+});
+
+describe("destinationId", () => {
+  it("reads the first dest value", () => {
+    expect(destinationId({ dest: ["da-nang", "bali"] })).toBe("da-nang");
+  });
+  it.each([undefined, "", "Bali", "../x", "x".repeat(61)])("returns null for %j", (dest) => {
+    expect(destinationId({ dest })).toBeNull();
   });
 });

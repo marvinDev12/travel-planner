@@ -48,6 +48,20 @@ const line = (input: TripInput, id: string, d = data) =>
   estimate(input, d, rates).lines.find((l) => l.id === id)?.amount;
 
 describe("estimate", () => {
+  it("copies sources onto the lines they price", () => {
+    const sourced = {
+      ...data,
+      prices: data.prices.map((p) => ({ ...p, sources: ["https://example.com/p"] })),
+      fees: data.fees.map((f) => ({ ...f, sources: ["https://example.com/f"] })),
+      flights: data.flights.map((f) => ({ ...f, sources: ["https://example.com/a"] })),
+    };
+    const sources = Object.fromEntries(estimate(trip, sourced, rates).lines.map((l) => [l.id, l.sources]));
+    expect(sources["stay"]).toEqual(["https://example.com/p"]);
+    expect(sources["tax"]).toEqual(["https://example.com/f"]);
+    expect(sources["flight"]).toEqual(["https://example.com/a"]);
+    expect(estimate(trip, data, rates).lines[0]).not.toHaveProperty("sources");
+  });
+
   it("throws when a currency has no exchange rate", () => {
     expect(() => estimate(trip, data, { PHP: 1 })).toThrow(/No exchange rate for IDR/);
   });

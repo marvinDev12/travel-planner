@@ -85,6 +85,7 @@ export interface Line {
   unverified: boolean;
   /** True when the amount was replaced by the user's actual price. */
   overridden: boolean;
+  sources?: Sources;
 }
 
 export interface Estimate {

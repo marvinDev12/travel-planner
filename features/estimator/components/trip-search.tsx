@@ -20,7 +20,6 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
-import { destinations } from "../data";
 import { formatDateRange } from "../format";
 import { initialDestination } from "../initial-destination";
 import { planUrl } from "../plan-url";
@@ -213,16 +212,17 @@ function useDelayedPlan() {
   };
 }
 
-export function TripSearch() {
+export function TripSearch({ destinations }: { destinations: { id: string; name: string }[] }) {
   const plan = useDelayedPlan();
   const params = useSearchParams();
   const destParam = params.get("dest");
-  const [dest, setDest] = useState(initialDestination(destParam));
+  const ids = destinations.map((d) => d.id);
+  const [dest, setDest] = useState(initialDestination(destParam, ids));
   // A card link changes ?dest= on this same route without remounting, so follow it (dates stay as typed).
   const [seenParam, setSeenParam] = useState(destParam);
   if (destParam !== seenParam) {
     setSeenParam(destParam);
-    setDest(initialDestination(destParam));
+    setDest(initialDestination(destParam, ids));
   }
   const [from, setFrom] = useState("MNL");
   const [start, setStart] = useState("");
@@ -245,11 +245,11 @@ export function TripSearch() {
       <Select name="dest" value={dest} onValueChange={setDest} required>
         <SelectTrigger className={segment} aria-label="Where">
           <SegmentText label="Where">
-            <SelectValue />
+            <SelectValue placeholder="No destinations yet" />
           </SegmentText>
         </SelectTrigger>
         <SelectContent>
-          {Object.values(destinations).map((d) => (
+          {destinations.map((d) => (
             <SelectItem key={d.id} value={d.id}>
               {d.name}
             </SelectItem>
@@ -277,7 +277,7 @@ export function TripSearch() {
       <Button
         type="submit"
         variant="cta"
-        disabled={!start || !end || end <= start}
+        disabled={!dest || !start || !end || end <= start}
         className="h-14 rounded-full px-7 text-base"
       >
         <Search aria-hidden />

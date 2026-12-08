@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import { HowItWorks } from "@/components/how-it-works";
 import { HeroScene } from "@/components/scenes/hero-scene";
 import { SiteHeader } from "@/components/site-header";
@@ -26,7 +28,9 @@ export default function Home() {
         </div>
       </div>
       <div className="mx-auto grid max-w-5xl gap-14 px-5 pb-16 pt-10">
-        <DestinationCards />
+        <Suspense>
+          <DestinationCards />
+        </Suspense>
         <HowItWorks />
       </div>
     </div>

@@ -9,17 +9,18 @@ import { CompositionBar } from "@/features/estimator/components/composition-bar"
 import { SaveBudgetForm } from "@/features/estimator/components/save-budget-form";
 import { TotalBar } from "@/features/estimator/components/total-bar";
 import { TripTicket } from "@/features/estimator/components/trip-ticket";
-import { destinations } from "@/features/estimator/data";
+import { getDestination } from "@/features/estimator/destinations-repo";
 import { estimate } from "@/features/estimator/engine/estimate";
-import { parseTripParams } from "@/features/estimator/params";
+import { destinationId, parseTripParams } from "@/features/estimator/params";
 import { getRates } from "@/features/estimator/rates-live";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 async function Plan({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
-  const input = parseTripParams(params);
-  const data = input && destinations[input.destination];
+  const id = destinationId(params);
+  const data = id ? await getDestination(id) : null;
+  const input = data && parseTripParams(params, data);
   if (!input || !data) redirect("/");
 
   const rates = await getRates();

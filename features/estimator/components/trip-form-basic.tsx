@@ -3,8 +3,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
-import { destinations } from "../data";
-
 const AIRPORT_OPTIONS = [
   ["MNL", "Manila (MNL)"],
   ["CEB", "Cebu (CEB)"],
@@ -27,12 +25,13 @@ function Field({ id, label, children }: { id: string; label: string; children: R
 }
 
 // A plain GET form: the trip lives in the URL, so no client JavaScript is needed.
-export function TripFormBasic() {
+export function TripFormBasic({ destinations }: { destinations: { id: string; name: string }[] }) {
   return (
     <form action="/plan" method="get" className="grid w-full gap-4">
       <Field id="dest" label="Destination">
         <select id="dest" name="dest" className={selectClass} required>
-          {Object.values(destinations).map((d) => (
+          {destinations.length === 0 && <option value="">No destinations yet</option>}
+          {destinations.map((d) => (
             <option key={d.id} value={d.id}>
               {d.name}
             </option>
@@ -60,7 +59,7 @@ export function TripFormBasic() {
       <Field id="n" label="Travelers">
         <Input id="n" name="n" type="number" min={1} max={20} defaultValue={2} required />
       </Field>
-      <Button type="submit" variant="cta" className="mt-1 font-bold">
+      <Button type="submit" variant="cta" className="mt-1 font-bold" disabled={destinations.length === 0}>
         Estimate my budget
       </Button>
     </form>
