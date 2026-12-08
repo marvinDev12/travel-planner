@@ -1,5 +1,5 @@
 begin;
-select plan(20);
+select plan(22);
 
 insert into auth.users (id, instance_id, aud, role, email)
 select ('00000000-0000-0000-0000-0000000000b' || n)::uuid, '00000000-0000-0000-0000-000000000000',
@@ -15,6 +15,7 @@ select throws_ok($$ insert into public.destinations (id, name, country_code, dat
 select throws_ok($$ update public.destinations set name = 'Y' $$, '42501', null, 'anon cannot update');
 select throws_ok($$ delete from public.destinations $$, '42501', null, 'anon cannot delete');
 select throws_ok($$ select * from public.destination_requests $$, '42501', null, 'anon cannot read requests');
+select throws_ok($$ select requested_by from public.destinations $$, '42501', null, 'anon cannot see who asked for a place');
 select throws_ok($$ select public.claim_destination_request('hue') $$, '42501', null, 'anon cannot claim');
 select throws_ok($$ select public.finish_destination_request('hue') $$, '42501', null, 'anon cannot finish');
 reset role;
@@ -25,6 +26,7 @@ select throws_ok($$ insert into public.destinations (id, name, country_code, dat
 select throws_ok($$ update public.destinations set name = 'Y' $$, '42501', null, 'users cannot update');
 select throws_ok($$ delete from public.destinations $$, '42501', null, 'users cannot delete');
 select throws_ok($$ select * from public.destination_requests $$, '42501', null, 'users cannot read requests');
+select throws_ok($$ select requested_by from public.destinations $$, '42501', null, 'users cannot see who asked for a place');
 select throws_ok($$ select public.claim_destination_request('Not A Slug') $$, '23514', null, 'a bad slug is rejected');
 select is(public.claim_destination_request('hue'), 'ok', 'first claim is allowed');
 select is(public.claim_destination_request('hue'), 'in_progress', 'a slug being generated is not claimed twice');

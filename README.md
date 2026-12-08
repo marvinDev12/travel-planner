@@ -1,3 +1,13 @@
+# Travel Planner
+
+Trip budget estimates in pesos for Filipino DIY travelers going abroad. Setup:
+
+1. Copy `.env.example` to `.env.local` and fill in the four values. `OPEN_API_KEY` and `SUPABASE_SECRET_KEY` are server only.
+2. Apply `supabase/migrations/` to your database.
+3. Add destinations at `/new` while signed in, or load saved research with the command at the top of `features/estimator/generation/seed.test.ts`.
+
+The rest of this file is from the starter template.
+
 <a href="https://demo-nextjs-with-supabase.vercel.app/">
   <img alt="Next.js and Supabase Starter Kit - the fastest way to build apps with Next.js and Supabase" src="https://demo-nextjs-with-supabase.vercel.app/opengraph-image.png">
   <h1 align="center">Next.js and Supabase Starter Kit</h1>

@@ -6,6 +6,7 @@ import { PageWash } from "@/components/page-wash";
 import { SiteHeader } from "@/components/site-header";
 import { BudgetLines } from "@/features/estimator/components/budget-lines";
 import { CompositionBar } from "@/features/estimator/components/composition-bar";
+import { RateCredit } from "@/features/estimator/components/rate-credit";
 import { SaveBudgetForm } from "@/features/estimator/components/save-budget-form";
 import { TotalBar } from "@/features/estimator/components/total-bar";
 import { TripTicket } from "@/features/estimator/components/trip-ticket";
@@ -43,7 +44,13 @@ async function Plan({ searchParams }: { searchParams: SearchParams }) {
       </div>
       <div className="grid animate-rise gap-4" style={{ animationDelay: "80ms" }}>
         <p className="text-sm text-muted-foreground">Prices are estimates.</p>
+        {data.entryFeesChecked ? null : (
+          <p className="rounded-2xl bg-notice px-4 py-2 text-sm font-semibold text-notice-foreground">
+            Entry fees for this country are not checked. Confirm visa and taxes before you book.
+          </p>
+        )}
         <BudgetLines input={input} estimate={result} data={data} rates={rates} openId={openId} />
+        <RateCredit />
         <SaveBudgetForm input={input} defaultName={`${data.name} trip`} />
       </div>
       <TotalBar estimate={result} />

@@ -11,15 +11,21 @@ Status key: **current** is true today, **planned** is agreed but not built yet.
 
 ## Auth (current)
 
-The root `proxy.ts` calls `updateSession`, which redirects any logged-out request outside `/`, `/login` and `/auth` to `/auth/login`. Public routes must be added there deliberately. Server code reads the user with `supabase.auth.getClaims()`.
+The root `proxy.ts` calls `updateSession`, which redirects any logged-out request outside `/`, `/login`, `/plan`, `/s/`, `/new` and `/auth` to `/auth/login` (`/new` redirects itself, so it can send the visitor back). Public routes must be added there deliberately. Server code reads the user with `supabase.auth.getClaims()`.
 
 ## Next.js config (current)
 
 `cacheComponents: true` is on. Any component that reads request data (`searchParams`, `cookies()`) must render under a `<Suspense>` boundary or the build fails.
 
-## Feature layout (planned, from the first feature)
+## Feature layout (current)
 
-`features/estimator/` holds `engine/` (pure functions, no React or Next imports), `data/` (typed price files), `components/`, and server actions. Routes in `app/` import from the feature; the feature never imports from `app/`.
+`features/estimator/` holds `engine/` (pure functions, no React or Next imports), `generation/` (researches a destination with the OpenAI Responses API and validates the answer), `components/`, and server actions. Routes in `app/` import from the feature; the feature never imports from `app/`.
+
+## Destination data (current)
+
+Prices live in the `destinations` table, one row per city or island, read through `features/estimator/destinations-repo.ts` (cached, tag `destinations`). A signed-in user adds a missing place at `/new`; the model's answer is validated before it is stored, and every generated price stays unverified with its source links. Entry fees and fixed allowances come from `features/estimator/entry-fees.ts`, never from the model. Exchange rates come from open.er-api.com and must be credited on pages that show them.
+
+Server-only env vars: `OPEN_API_KEY` and `SUPABASE_SECRET_KEY`.
 
 ## Dependency direction
 

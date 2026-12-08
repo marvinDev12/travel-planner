@@ -6,6 +6,7 @@ import { planHref } from "../params";
 import { tierAmounts } from "../tier-amounts";
 import { FeesGroup, FlightRow } from "./fixed-lines";
 import { OverrideForm } from "./override-form";
+import { SourceLinks } from "./source-links";
 import { TierPicker } from "./tier-picker";
 
 interface BudgetLinesProps {
@@ -68,6 +69,7 @@ function TierRow({ line, category, input, data, rates, open }: {
           {line.unverified && !line.overridden ? (
             <p className="text-sm text-muted-foreground">Price not checked yet.</p>
           ) : null}
+          {line.overridden ? null : <SourceLinks urls={line.sources} />}
           <OverrideForm input={input} line={line} openId={category} />
         </div>
       </details>

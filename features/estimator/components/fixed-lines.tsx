@@ -7,6 +7,7 @@ import type { DestinationData, Line, TripInput } from "../engine/types";
 import { formatPeso } from "../format";
 import { planHref } from "../params";
 import { OverrideForm } from "./override-form";
+import { SourceLinks } from "./source-links";
 
 const FEES_ID = "fees";
 
@@ -18,6 +19,7 @@ export function FlightRow({ line, input }: { line: Line; input: TripInput }) {
         <span className="font-semibold">{line.label}</span>
         <span className="text-sm text-muted-foreground">{line.note}</span>
         {line.overridden ? <Badge className="w-fit">your price</Badge> : null}
+        {line.overridden ? null : <SourceLinks urls={line.sources} />}
         <OverrideForm input={input} line={line} />
       </div>
       <span className="font-semibold tabular-nums">{formatPeso(line.amount)}</span>
@@ -62,6 +64,7 @@ export function FeesGroup({
                 <span className="text-sm font-semibold">{line.label}</span>
                 <span className="text-sm text-muted-foreground">{line.note}</span>
                 {line.overridden ? <Badge className="w-fit">your price</Badge> : null}
+                {line.overridden ? null : <SourceLinks urls={line.sources} />}
                 <OverrideForm input={input} line={line} openId={FEES_ID} />
                 {optionalIds.has(line.id) ? (
                   <Link

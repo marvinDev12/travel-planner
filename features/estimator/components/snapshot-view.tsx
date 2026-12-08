@@ -2,6 +2,8 @@ import { Badge } from "@/components/ui/badge";
 
 import type { Estimate } from "../engine/types";
 import { formatPeso } from "../format";
+import { RateCredit } from "./rate-credit";
+import { SourceLinks } from "./source-links";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -49,12 +51,13 @@ export function SnapshotView({ estimate }: { estimate: Estimate }) {
                 {line.tier ? <span className="font-normal capitalize text-muted-foreground"> ({line.tier})</span> : null}
               </span>
               <span className="text-sm text-muted-foreground">{line.note}</span>
-              {line.overridden ? <Badge className="w-fit">actual price</Badge> : null}
+              {line.overridden ? <Badge className="w-fit">actual price</Badge> : <SourceLinks urls={line.sources} />}
             </div>
             <span className="font-semibold tabular-nums">{formatPeso(line.amount)}</span>
           </li>
         ))}
       </ul>
+      <RateCredit />
     </div>
   );
 }
