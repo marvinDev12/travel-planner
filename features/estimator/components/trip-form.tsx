@@ -13,13 +13,13 @@ const AIRPORT_OPTIONS = [
 ] as const;
 
 const selectClass = cn(
-  "flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm",
-  "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+  "flex h-12 w-full rounded-xl border border-input bg-card px-3 py-1 text-base",
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 );
 
 function Field({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
   return (
-    <div className="grid gap-2">
+    <div className="grid min-w-0 gap-2">
       <Label htmlFor={id}>{label}</Label>
       {children}
     </div>
@@ -29,7 +29,7 @@ function Field({ id, label, children }: { id: string; label: string; children: R
 // A plain GET form: the trip lives in the URL, so no client JavaScript is needed.
 export function TripForm() {
   return (
-    <form action="/plan" method="get" className="grid gap-4 w-full max-w-md">
+    <form action="/plan" method="get" className="grid w-full gap-4">
       <Field id="dest" label="Destination">
         <select id="dest" name="dest" className={selectClass} required>
           {Object.values(destinations).map((d) => (
@@ -48,18 +48,21 @@ export function TripForm() {
           ))}
         </select>
       </Field>
-      <div className="grid grid-cols-2 gap-4">
+      <hr className="border-t-2 border-dashed border-primary/25" />
+      <div className="grid grid-cols-2 gap-3">
         <Field id="start" label="Departure">
-          <Input id="start" name="start" type="date" required />
+          <Input id="start" name="start" type="date" className="min-w-0" required />
         </Field>
         <Field id="end" label="Return">
-          <Input id="end" name="end" type="date" required />
+          <Input id="end" name="end" type="date" className="min-w-0" required />
         </Field>
       </div>
       <Field id="n" label="Travelers">
         <Input id="n" name="n" type="number" min={1} max={20} defaultValue={2} required />
       </Field>
-      <Button type="submit">Estimate my budget</Button>
+      <Button type="submit" variant="cta" className="mt-1 font-bold">
+        Estimate my budget
+      </Button>
     </form>
   );
 }

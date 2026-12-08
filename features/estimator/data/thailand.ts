@@ -7,6 +7,7 @@ import type { DestinationData } from "@/features/estimator/engine/types";
 export const thailand: DestinationData = {
   id: "thailand",
   name: "Thailand",
+  airport: "BKK",
   currency: "THB",
   prices: [
   { category: "stay", tier: "local", amount: 600, unit: "per_room_night", note: "Hostel or basic guesthouse with fan or AC", lastVerified: null },

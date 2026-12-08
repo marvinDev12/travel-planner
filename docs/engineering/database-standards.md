@@ -1,6 +1,13 @@
 # Database standards
 
-Status: **no database objects exist yet.** These rules apply from the first migration (milestone M6) and are not yet backed by tooling, which arrives in S6.
+Status: **no application tables exist yet.** These rules apply from the first migration (milestone M6). The local Supabase stack and pgTAP are set up (S6).
+
+## Local workflow
+
+- `pnpm db:start` / `pnpm db:stop`: local Supabase stack (needs Docker). Config is `supabase/config.jsonc`.
+- `pnpm db:test`: runs the pgTAP tests in `supabase/tests/database/`.
+- `pnpm db:types`: regenerates `lib/supabase/database.types.ts` from the local database. Re-run it after every migration and commit the result.
+- New migration: `npx supabase migration new <name>`, then edit the file in `supabase/migrations/`.
 
 ## Mandatory
 
@@ -14,6 +21,6 @@ Status: **no database objects exist yet.** These rules apply from the first migr
 - The service-role key is server-only and never prefixed `NEXT_PUBLIC_`.
 - Tables and columns use `snake_case`; tables are plural.
 
-## Testing (planned, S6)
+## Testing
 
-pgTAP tests cover: anonymous access, owner access, another user's access (denied), insert/update/delete permissions, constraints, and share-token behavior.
+`supabase/tests/database/rls-enabled.test.sql` already fails if any `public` table lacks RLS. Each feature adds pgTAP tests covering: anonymous access, owner access, another user's access (denied), insert/update/delete permissions, constraints, and share-token behavior.

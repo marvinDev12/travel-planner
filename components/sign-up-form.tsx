@@ -13,7 +13,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { safeNextPath } from "@/lib/safe-next";
 import { useState } from "react";
 
 export function SignUpForm({
@@ -26,6 +27,9 @@ export function SignUpForm({
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+  const nextParam = useSearchParams().get("next");
+  const next = safeNextPath(nextParam, "/protected");
+  const nextQuery = nextParam ? `?next=${encodeURIComponent(next)}` : "";
 
   const handleSignUp = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -44,7 +48,7 @@ export function SignUpForm({
         email,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/protected`,
+          emailRedirectTo: `${window.location.origin}${next}`,
         },
       });
       if (error) throw error;
@@ -108,7 +112,7 @@ export function SignUpForm({
             </div>
             <div className="mt-4 text-center text-sm">
               Already have an account?{" "}
-              <Link href="/auth/login" className="underline underline-offset-4">
+              <Link href={`/auth/login${nextQuery}`} className="underline underline-offset-4">
                 Login
               </Link>
             </div>

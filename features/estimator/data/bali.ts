@@ -5,6 +5,7 @@ import type { DestinationData } from "@/features/estimator/engine/types";
 export const bali: DestinationData = {
   id: "bali",
   name: "Bali, Indonesia",
+  airport: "DPS",
   currency: "IDR",
   prices: [
   { category: "stay", tier: "local", amount: 300000, unit: "per_room_night", note: "Homestay or basic guesthouse with fan or AC, outside tourist centers", lastVerified: null },
