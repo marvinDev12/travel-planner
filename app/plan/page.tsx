@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { PageWash } from "@/components/page-wash";
 import { SiteHeader } from "@/components/site-header";
 import { BudgetLines } from "@/features/estimator/components/budget-lines";
+import { PlanReady } from "@/features/estimator/components/calculating-provider";
 import { CompositionBar } from "@/features/estimator/components/composition-bar";
 import { RateCredit } from "@/features/estimator/components/rate-credit";
 import { SaveBudgetForm } from "@/features/estimator/components/save-budget-form";
@@ -27,7 +28,12 @@ async function Plan({ searchParams }: { searchParams: SearchParams }) {
 
   const rates = await getRates();
   if (!hasRatesFor(data, rates)) {
-    return <p role="alert">Exchange rates are unavailable right now. Please try again in a few minutes.</p>;
+    return (
+      <>
+        <PlanReady />
+        <p role="alert">Exchange rates are unavailable right now. Please try again in a few minutes.</p>
+      </>
+    );
   }
   const result = estimate(input, data, rates);
   // Only compared against category ids, so any other value just leaves every row closed.
@@ -58,6 +64,7 @@ async function Plan({ searchParams }: { searchParams: SearchParams }) {
         <SaveBudgetForm input={input} defaultName={`${data.name} trip`} />
       </div>
       <TotalBar estimate={result} />
+      <PlanReady />
     </>
   );
 }
@@ -70,7 +77,7 @@ export default function PlanPage({ searchParams }: { searchParams: SearchParams 
         <SiteHeader />
       </div>
       <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-5 pb-32 lg:grid lg:max-w-5xl lg:grid-cols-[380px_1fr] lg:items-start lg:gap-x-10 lg:pb-5">
-        <Suspense fallback={<p>Loading budget...</p>}>
+        <Suspense fallback={null}>
           <Plan searchParams={searchParams} />
         </Suspense>
       </main>

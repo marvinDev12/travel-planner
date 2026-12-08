@@ -1,8 +1,8 @@
 "use client";
 
 import { Minus, Plus, Search } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { FloatingField } from "@/components/ui/floating-field";
@@ -24,7 +24,7 @@ import { formatDateRange } from "../format";
 import { initialDestination } from "../initial-destination";
 import { planUrl } from "../plan-url";
 import { addNights, dayAfter, endAfterStartChange } from "../trip-dates";
-import { CalculatingScreen } from "./calculating-screen";
+import { useCalculating } from "./calculating-provider";
 
 const AIRPORT_OPTIONS = [
   ["MNL", "Manila (MNL)"],
@@ -42,8 +42,6 @@ const CHIPS = [
 ] as const;
 
 const MAX_TRAVELERS = 20;
-// Deliberate delay so the loading messages can be read.
-const MIN_LOADING_MS = 2500;
 
 const segment = cn(
   "h-auto min-h-14 rounded-2xl border-transparent px-5 py-2 hover:bg-accent data-[state=open]:bg-accent lg:rounded-full",
@@ -183,37 +181,8 @@ function WhoSegment({
   );
 }
 
-// Holds the /plan URL while the loading screen is up, then navigates to it.
-function useDelayedPlan() {
-  const router = useRouter();
-  const [url, setUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!url) return;
-    const timer = setTimeout(() => router.push(url), MIN_LOADING_MS);
-    // Back to another URL of this same route does not hide it, so cancel here.
-    const cancel = () => setUrl(null);
-    window.addEventListener("popstate", cancel);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("popstate", cancel);
-    };
-  }, [url, router]);
-  // Next keeps this route alive after navigating, so drop the screen when it is hidden.
-  useEffect(() => () => setUrl(null), []);
-
-  return {
-    loading: url !== null,
-    submit: (event: React.FormEvent<HTMLFormElement>) => {
-      event.preventDefault();
-      setUrl(planUrl(new FormData(event.currentTarget)));
-    },
-    cancel: () => setUrl(null),
-  };
-}
-
 export function TripSearch({ destinations }: { destinations: { id: string; name: string }[] }) {
-  const plan = useDelayedPlan();
+  const calculating = useCalculating();
   const params = useSearchParams();
   const destParam = params.get("dest");
   const ids = destinations.map((d) => d.id);
@@ -239,7 +208,10 @@ export function TripSearch({ destinations }: { destinations: { id: string; name:
       id="search-form"
       action="/plan"
       method="get"
-      onSubmit={plan.submit}
+      onSubmit={(event) => {
+        event.preventDefault();
+        calculating.start(planUrl(new FormData(event.currentTarget)));
+      }}
       className="grid gap-1 rounded-3xl bg-card p-2 shadow-xl lg:grid-cols-[1.2fr_1fr_1.2fr_0.8fr_auto] lg:items-center lg:rounded-full"
     >
       <Select name="dest" value={dest} onValueChange={setDest} required>
@@ -283,7 +255,6 @@ export function TripSearch({ destinations }: { destinations: { id: string; name:
         <Search aria-hidden />
         Estimate
       </Button>
-      {plan.loading && <CalculatingScreen onCancel={plan.cancel} />}
     </form>
   );
 }

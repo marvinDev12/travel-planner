@@ -13,7 +13,7 @@ const MESSAGES = [
   "Adding food and transport…",
   "Totalling in pesos…",
 ];
-const MESSAGE_MS = 800;
+const MESSAGE_MS = 1500;
 
 // A modal <dialog> blocks the page behind it; Escape closes it.
 export function CalculatingScreen({ onCancel }: { onCancel: () => void }) {
